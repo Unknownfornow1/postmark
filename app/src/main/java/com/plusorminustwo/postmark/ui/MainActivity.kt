@@ -131,7 +131,7 @@ class MainActivity : ComponentActivity() {
             intent?.action in setOf(Intent.ACTION_SENDTO, Intent.ACTION_VIEW) &&
             scheme in setOf("sms", "smsto", "mms", "mmsto")
         ) {
-            val recipient = intent.data
+            val recipient = intent?.data
                 ?.schemeSpecificPart
                 ?.substringBefore('?')
                 ?.trim()
