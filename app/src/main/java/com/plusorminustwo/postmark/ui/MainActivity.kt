@@ -63,7 +63,7 @@ class MainActivity : ComponentActivity() {
         requestPermissionsIfNeeded()
         // Capture any "open this thread" request that launched us before the UI is
         // composed, so AppNavigation's first pass can act on it.
-                        AppNavigation(
+                                       AppNavigation(
                     showOnboarding = showOnboarding,
                     pendingOpenThreadId = pendingOpenThreadId,
                     pendingScrollToMessageId = pendingScrollToMessageId,
@@ -76,10 +76,6 @@ class MainActivity : ComponentActivity() {
                         pendingOpenRecipient.value = null
                     }
                 )
-                AppNavigation(
-    showOnboarding = showOnboarding,
-    pendingOpenThreadId = pendingOpenThreadId,
-    pendingScrollToMessageId = pendingScrollToMessageId,
     pendingOpenRecipient = pendingOpenRecipient,
     onThreadOpened = {
         pendingOpenThreadId.value = null
@@ -118,7 +114,7 @@ class MainActivity : ComponentActivity() {
 
     /** Publishes the notification's target thread id (and optional scroll-to message id, set
      *  by a reminder notification), if present, for AppNavigation. */
-        private fun readPendingOpenThreadId(intent: Intent?) {
+            private fun readPendingOpenThreadId(intent: Intent?) {
         val threadId = intent?.getLongExtra(EXTRA_OPEN_THREAD_ID, -1L) ?: -1L
         if (threadId != -1L) {
             // Set the scroll target BEFORE the thread id so AppNavigation's LaunchedEffect
@@ -143,9 +139,7 @@ class MainActivity : ComponentActivity() {
                 pendingOpenRecipient.value = recipient
             }
         }
-        }
-
-    override fun onResume() {
+            }
         super.onResume()
         jankStats.isTrackingEnabled = true
     }
