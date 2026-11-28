@@ -144,10 +144,10 @@ private val FADE_OUT  = tween<Float>(220)
 fun AppNavigation(
     showOnboarding: Boolean,
     pendingOpenThreadId: StateFlow<Long?> = MutableStateFlow(null),
-    // Optional message id a reminder notification wants scrolled to within the opened thread
-    // (-1L = none). Read on the same deep-link navigation as [pendingOpenThreadId].
     pendingScrollToMessageId: StateFlow<Long> = MutableStateFlow(-1L),
-    onThreadOpened: () -> Unit = {}
+    pendingOpenRecipient: StateFlow<String?> = MutableStateFlow(null),
+    onThreadOpened: () -> Unit = {},
+    onRecipientOpened: () -> Unit = {}
 ) {
     val navController = rememberNavController()
     val startDestination = if (showOnboarding) Screen.Onboarding.route else Screen.Conversations.route
@@ -163,6 +163,15 @@ fun AppNavigation(
             navController.navigate(Screen.Thread.route(id, pendingScrollToMessageId.value))
         }
         onThreadOpened()
+    }
+        // External request from Contacts or the Call Log: open the new-conversation
+    // screen with the supplied recipient.
+    val openRecipient by pendingOpenRecipient.collectAsState()
+    LaunchedEffect(openRecipient, showOnboarding) {
+        val recipient = openRecipient ?: return@LaunchedEffect
+        if (!showOnboarding) {
+            navController.navigate(Screen.NewConversation.route)
+        }
     }
 
     // Stamps the current route onto JankStats frame data ("screen" state) so the
@@ -373,8 +382,10 @@ fun AppNavigation(
             )
         }
 
-        composable(Screen.NewConversation.route) {
+                composable(Screen.NewConversation.route) {
             NewConversationScreen(
+                initialRecipient = openRecipient,
+                onRecipientOpened = onRecipientOpened,
                 onNavigateToThread = { threadId ->
                     // Pop the new-conversation screen so back from the thread
                     // returns to the conversations list, not the picker.
@@ -384,6 +395,7 @@ fun AppNavigation(
                 },
                 onBack = { navController.popBackStack() }
             )
+                }
         }
 
         composable(
