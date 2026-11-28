@@ -87,8 +87,7 @@ import com.plusorminustwo.postmark.ui.components.ContactAvatar
  * @param onNavigateToThread Called with the threadId once the thread is ready.
  * @param onBack             Called when the user taps the back arrow (selection mode off).
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
-@Composable
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun NewConversationScreen(
