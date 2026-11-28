@@ -89,9 +89,13 @@ import com.plusorminustwo.postmark.ui.components.ContactAvatar
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@Composable
 fun NewConversationScreen(
     onNavigateToThread: (Long) -> Unit,
     onBack: () -> Unit,
+    initialRecipient: String? = null,
+    onRecipientOpened: () -> Unit = {},
     viewModel: NewConversationViewModel = hiltViewModel()
 ) {
     val query    by viewModel.query.collectAsState()
@@ -107,6 +111,13 @@ fun NewConversationScreen(
             viewModel.consumeNavigation()
             onNavigateToThread(it)
         }
+    }
+        // Start a conversation when Contacts or the Call Log supplied a recipient.
+    LaunchedEffect(initialRecipient) {
+        val recipient = initialRecipient?.takeIf { it.isNotBlank() }
+            ?: return@LaunchedEffect
+        viewModel.startConversation(recipient)
+        onRecipientOpened()
     }
 
     // System back exits selection mode (discarding the strip) instead of leaving the
