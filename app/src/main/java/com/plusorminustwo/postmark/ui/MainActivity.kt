@@ -78,18 +78,18 @@ class MainActivity : ComponentActivity() {
                 appAccentArgb = appAccentArgb
             ) {
                 AppNavigation(
-                    showOnboarding = showOnboarding,
-                    pendingOpenThreadId = pendingOpenThreadId,
-                    pendingScrollToMessageId = pendingScrollToMessageId,
-                    onThreadOpened = {
-                        onRecipientOpened = {
-    pendingOpenRecipient.value = null
-                        }
-                        pendingOpenThreadId.value = null
-                        pendingScrollToMessageId.value = -1L
-                        pendingOpenRecipient = pendingOpenRecipient,
-                    }
-                )
+    showOnboarding = showOnboarding,
+    pendingOpenThreadId = pendingOpenThreadId,
+    pendingScrollToMessageId = pendingScrollToMessageId,
+    pendingOpenRecipient = pendingOpenRecipient,
+    onThreadOpened = {
+        pendingOpenThreadId.value = null
+        pendingScrollToMessageId.value = -1L
+    },
+    onRecipientOpened = {
+        pendingOpenRecipient.value = null
+    }
+)
             }
         }
         // Attributable jank: log-only listener; the "screen" state is stamped by
@@ -120,28 +120,32 @@ class MainActivity : ComponentActivity() {
     /** Publishes the notification's target thread id (and optional scroll-to message id, set
      *  by a reminder notification), if present, for AppNavigation. */
     private fun readPendingOpenThreadId(intent: Intent?) {
-        val threadId = intent?.getLongExtra(EXTRA_OPEN_THREAD_ID, -1L) ?: -1L
-        if (threadId != -1L) {
-            // Set the scroll target BEFORE the thread id so AppNavigation's LaunchedEffect
-            // (keyed on the thread id) reads an up-to-date value on the same navigation.
-            pendingScrollToMessageId.value = intent?.getLongExtra(EXTRA_SCROLL_TO_MESSAGE_ID, -1L) ?: -1L
-            pendingOpenThreadId.value = threadId
-                    // Capture a recipient supplied by Contacts or the Call Log.
-        val scheme = intent?.data?.scheme?.lowercase()
-        if (
-            intent?.action in setOf(Intent.ACTION_SENDTO, Intent.ACTION_VIEW) &&
-            scheme in setOf("sms", "smsto", "mms", "mmsto")
-        ) {
-            val recipient = intent.data
-                ?.schemeSpecificPart
-                ?.substringBefore('?')
-                ?.trim()
+    private fun readPendingOpenThreadId(intent: Intent?) {
+    val threadId = intent?.getLongExtra(EXTRA_OPEN_THREAD_ID, -1L) ?: -1L
+    if (threadId != -1L) {
+        // Set the scroll target BEFORE the thread id so AppNavigation's LaunchedEffect
+        // (keyed on the thread id) reads an up-to-date value on the same navigation.
+        pendingScrollToMessageId.value =
+            intent?.getLongExtra(EXTRA_SCROLL_TO_MESSAGE_ID, -1L) ?: -1L
+        pendingOpenThreadId.value = threadId
+    }
 
-            if (!recipient.isNullOrBlank()) {
-                pendingOpenRecipient.value = recipient
-            }
+    // Capture a recipient supplied by Contacts or the Call Log.
+    val scheme = intent?.data?.scheme?.lowercase()
+    if (
+        intent?.action in setOf(Intent.ACTION_SENDTO, Intent.ACTION_VIEW) &&
+        scheme in setOf("sms", "smsto", "mms", "mmsto")
+    ) {
+        val recipient = intent.data
+            ?.schemeSpecificPart
+            ?.substringBefore('?')
+            ?.trim()
+
+        if (!recipient.isNullOrBlank()) {
+            pendingOpenRecipient.value = recipient
         }
-        }
+      }
+    }
     }
 
     override fun onResume() {
