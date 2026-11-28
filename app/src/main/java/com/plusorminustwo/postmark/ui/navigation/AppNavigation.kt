@@ -164,7 +164,7 @@ fun AppNavigation(
         }
         onThreadOpened()
     }
-        // External request from Contacts or the Call Log: open the new-conversation
+    // External request from Contacts or the Call Log: open the new-conversation
     // screen with the supplied recipient.
     val openRecipient by pendingOpenRecipient.collectAsState()
     LaunchedEffect(openRecipient, showOnboarding) {
@@ -382,7 +382,7 @@ fun AppNavigation(
             )
         }
 
-                composable(Screen.NewConversation.route) {
+                        composable(Screen.NewConversation.route) {
             NewConversationScreen(
                 initialRecipient = openRecipient,
                 onRecipientOpened = onRecipientOpened,
@@ -395,8 +395,7 @@ fun AppNavigation(
                 },
                 onBack = { navController.popBackStack() }
             )
-                }
-        }
+                        }
 
         composable(
             route = Screen.ContactDetail.route,
