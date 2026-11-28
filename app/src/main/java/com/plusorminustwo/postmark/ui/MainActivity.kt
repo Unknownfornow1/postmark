@@ -112,7 +112,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-        // Attributable jank: log-only listener; the "screen" state is stamped by
         
     /** Publishes the notification's target thread id (and optional scroll-to message id, set
      *  by a reminder notification), if present, for AppNavigation. */
@@ -156,10 +155,7 @@ class MainActivity : ComponentActivity() {
 
 
     override fun onPause() {
-        jankStats.isTrackingEnabled = false
-        super.onPause()
-    }
-
+        
     private fun requestPermissionsIfNeeded() {
         val needed = buildList {
             if (checkSelfPermission(Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED)
