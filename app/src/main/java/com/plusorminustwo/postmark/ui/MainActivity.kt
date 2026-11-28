@@ -51,6 +51,7 @@ class MainActivity : ComponentActivity() {
      * message via the existing scroll/highlight mechanism.
      */
     private val pendingScrollToMessageId = MutableStateFlow(-1L)
+    private val pendingOpenRecipient = MutableStateFlow<String?>(null)
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -81,8 +82,12 @@ class MainActivity : ComponentActivity() {
                     pendingOpenThreadId = pendingOpenThreadId,
                     pendingScrollToMessageId = pendingScrollToMessageId,
                     onThreadOpened = {
+                        onRecipientOpened = {
+    pendingOpenRecipient.value = null
+                        }
                         pendingOpenThreadId.value = null
                         pendingScrollToMessageId.value = -1L
+                        pendingOpenRecipient = pendingOpenRecipient,
                     }
                 )
             }
@@ -121,6 +126,21 @@ class MainActivity : ComponentActivity() {
             // (keyed on the thread id) reads an up-to-date value on the same navigation.
             pendingScrollToMessageId.value = intent?.getLongExtra(EXTRA_SCROLL_TO_MESSAGE_ID, -1L) ?: -1L
             pendingOpenThreadId.value = threadId
+                    // Capture a recipient supplied by Contacts or the Call Log.
+        val scheme = intent?.data?.scheme?.lowercase()
+        if (
+            intent?.action in setOf(Intent.ACTION_SENDTO, Intent.ACTION_VIEW) &&
+            scheme in setOf("sms", "smsto", "mms", "mmsto")
+        ) {
+            val recipient = intent.data
+                ?.schemeSpecificPart
+                ?.substringBefore('?')
+                ?.trim()
+
+            if (!recipient.isNullOrBlank()) {
+                pendingOpenRecipient.value = recipient
+            }
+        }
         }
     }
 
