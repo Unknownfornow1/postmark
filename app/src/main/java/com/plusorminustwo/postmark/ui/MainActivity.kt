@@ -154,8 +154,7 @@ class MainActivity : ComponentActivity() {
     }
 
 
-    override fun onPause() {
-        
+    
     private fun requestPermissionsIfNeeded() {
         val needed = buildList {
             if (checkSelfPermission(Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED)
