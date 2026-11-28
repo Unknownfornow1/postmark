@@ -63,20 +63,19 @@ class MainActivity : ComponentActivity() {
         requestPermissionsIfNeeded()
         // Capture any "open this thread" request that launched us before the UI is
         // composed, so AppNavigation's first pass can act on it.
-        readPendingOpenThreadId(intent)
-        val prefs = getSharedPreferences("postmark_prefs", MODE_PRIVATE)
-        val showOnboarding = !prefs.getBoolean("onboarding_completed", false)
-        setContent {
-            val themePreference by themeViewModel.themePreference.collectAsState()
-            val fontFamilyPreference by themeViewModel.fontFamilyPreference.collectAsState()
-            val useDynamicColor by themeViewModel.useDynamicColor.collectAsState()
-            val appAccentArgb by themeViewModel.appAccentArgb.collectAsState()
-            PostmarkTheme(
-                themePreference = themePreference,
-                fontFamilyPreference = fontFamilyPreference,
-                useDynamicColor = useDynamicColor,
-                appAccentArgb = appAccentArgb
-            ) {
+                        AppNavigation(
+                    showOnboarding = showOnboarding,
+                    pendingOpenThreadId = pendingOpenThreadId,
+                    pendingScrollToMessageId = pendingScrollToMessageId,
+                    pendingOpenRecipient = pendingOpenRecipient,
+                    onThreadOpened = {
+                        pendingOpenThreadId.value = null
+                        pendingScrollToMessageId.value = -1L
+                    },
+                    onRecipientOpened = {
+                        pendingOpenRecipient.value = null
+                    }
+                )
                 AppNavigation(
     showOnboarding = showOnboarding,
     pendingOpenThreadId = pendingOpenThreadId,
@@ -119,34 +118,32 @@ class MainActivity : ComponentActivity() {
 
     /** Publishes the notification's target thread id (and optional scroll-to message id, set
      *  by a reminder notification), if present, for AppNavigation. */
-    private fun readPendingOpenThreadId(intent: Intent?) {
-    private fun readPendingOpenThreadId(intent: Intent?) {
-    val threadId = intent?.getLongExtra(EXTRA_OPEN_THREAD_ID, -1L) ?: -1L
-    if (threadId != -1L) {
-        // Set the scroll target BEFORE the thread id so AppNavigation's LaunchedEffect
-        // (keyed on the thread id) reads an up-to-date value on the same navigation.
-        pendingScrollToMessageId.value =
-            intent?.getLongExtra(EXTRA_SCROLL_TO_MESSAGE_ID, -1L) ?: -1L
-        pendingOpenThreadId.value = threadId
-    }
-
-    // Capture a recipient supplied by Contacts or the Call Log.
-    val scheme = intent?.data?.scheme?.lowercase()
-    if (
-        intent?.action in setOf(Intent.ACTION_SENDTO, Intent.ACTION_VIEW) &&
-        scheme in setOf("sms", "smsto", "mms", "mmsto")
-    ) {
-        val recipient = intent.data
-            ?.schemeSpecificPart
-            ?.substringBefore('?')
-            ?.trim()
-
-        if (!recipient.isNullOrBlank()) {
-            pendingOpenRecipient.value = recipient
+        private fun readPendingOpenThreadId(intent: Intent?) {
+        val threadId = intent?.getLongExtra(EXTRA_OPEN_THREAD_ID, -1L) ?: -1L
+        if (threadId != -1L) {
+            // Set the scroll target BEFORE the thread id so AppNavigation's LaunchedEffect
+            // (keyed on the thread id) reads an up-to-date value on the same navigation.
+            pendingScrollToMessageId.value =
+                intent?.getLongExtra(EXTRA_SCROLL_TO_MESSAGE_ID, -1L) ?: -1L
+            pendingOpenThreadId.value = threadId
         }
-      }
-    }
-    }
+
+        // Capture a recipient supplied by Contacts or the Call Log.
+        val scheme = intent?.data?.scheme?.lowercase()
+        if (
+            intent?.action in setOf(Intent.ACTION_SENDTO, Intent.ACTION_VIEW) &&
+            scheme in setOf("sms", "smsto", "mms", "mmsto")
+        ) {
+            val recipient = intent.data
+                ?.schemeSpecificPart
+                ?.substringBefore('?')
+                ?.trim()
+
+            if (!recipient.isNullOrBlank()) {
+                pendingOpenRecipient.value = recipient
+            }
+        }
+        }
 
     override fun onResume() {
         super.onResume()
