@@ -916,7 +916,6 @@ private fun ThreadRow(
     )
             }
             }
-        }
         // Recency-appropriate label ("just now", "5m", "9:41 AM", "Mon", "Apr 25").
         // `now` is captured when the row (re)composes for this timestamp; the list
         // recomposes on data changes, so labels stay as fresh as the screen without a
