@@ -49,19 +49,21 @@ object OfflineEmojiAnimationStore {
      * Supports multi-code-point emoji sequences, including ZWJ emoji
      * and skin-tone variants.
      */
+    
     fun getAnimationKey(emoji: String): String? {
         if (emoji.isBlank()) return null
 
         val codePoints = emoji.codePoints()
             .toArray()
-            .filter { it != 0xFE0F && it != 0xFE0E }
+            .filter { it != 0xFE0E }
 
         if (codePoints.isEmpty()) return null
 
-        return codePoints.joinToString("-") {
+        return codePoints.joinToString("_") {
             it.toString(16)
         }
     }
+
 
     private fun getStorageDirectory(context: Context): File {
         return File(
