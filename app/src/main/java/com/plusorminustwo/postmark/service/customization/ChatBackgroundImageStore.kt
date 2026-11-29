@@ -17,6 +17,8 @@ import com.plusorminustwo.postmark.data.repository.ThreadRepository
 import com.plusorminustwo.postmark.domain.customization.BackgroundPlacement
 import com.plusorminustwo.postmark.domain.customization.BackgroundPlacementMath
 import com.plusorminustwo.postmark.domain.customization.ChatBackgrounds
+import com.plusorminustwo.postmark.domain.customization.WallpaperColorExtractor
+import com.plusorminustwo.postmark.domain.customization.WallpaperColorPalette
 import com.plusorminustwo.postmark.util.scaleToMaxDimension
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -31,11 +33,13 @@ import javax.inject.Singleton
  * placement (pan/zoom) into the displayed JPEG so ThreadScreen's existing
  * `ContentScale.Crop` path just draws it — the baked file IS the placement.
  *
- * Each background is a trio of files, base = `bg_<millis>`:
+ * Each background is a set of files, base = `bg_<millis>`:
  *  - `bg_<t>.jpg` — the baked display image (the id target; JPEG q[JPEG_QUALITY]).
  *  - `bg_<t>.src.jpg` — the EXIF-corrected source, downscaled to [MAX_DIMENSION] px, kept
  *    so "Adjust placement" can re-open the editor and re-bake losslessly.
  *  - `bg_<t>.placement.txt` — the [BackgroundPlacement.encode] string.
+ *  - `bg_<t>.palette.txt` — the cached dominant and accent colours extracted from the
+ *    displayed wallpaper image.
  *
  * Only the derived `image:<fileName>` id (pointing at the DISPLAYED file, see
  * [ChatBackgrounds.makeImageId]) is persisted per-thread or in the global default pref, so
@@ -73,10 +77,18 @@ class ChatBackgroundImageStore @Inject constructor(
             dir.mkdirs()
             writeJpeg(src, File(dir, "$base.src.jpg"))
             val baked = bake(src, placement, viewportW, viewportH)
-            writeJpeg(baked, File(dir, "$base.jpg"))
-            baked.recycle()
-            src.recycle()
-            File(dir, "$base.placement.txt").writeText(BackgroundPlacement.encode(placement))
+
+extractPalette(baked)?.let { palette ->
+    runCatching {
+        writePalette(palette, File(dir, "$base.palette.txt"))
+    }
+}
+
+writeJpeg(baked, File(dir, "$base.jpg"))
+baked.recycle()
+src.recycle()
+
+File(dir, "$base.placement.txt").writeText(BackgroundPlacement.encode(placement))
             ChatBackgrounds.makeImageId("$base.jpg")
         } catch (e: Exception) {
             Log.w(TAG, "Failed to save chat background with placement from $source", e)
@@ -102,10 +114,18 @@ class ChatBackgroundImageStore @Inject constructor(
             dir.mkdirs()
             srcFile.copyTo(File(dir, "$base.src.jpg"), overwrite = true)
             val baked = bake(src, placement, viewportW, viewportH)
-            writeJpeg(baked, File(dir, "$base.jpg"))
-            baked.recycle()
-            src.recycle()
-            File(dir, "$base.placement.txt").writeText(BackgroundPlacement.encode(placement))
+
+extractPalette(baked)?.let { palette ->
+    runCatching {
+        writePalette(palette, File(dir, "$base.palette.txt"))
+    }
+}
+
+writeJpeg(baked, File(dir, "$base.jpg"))
+baked.recycle()
+src.recycle()
+
+File(dir, "$base.placement.txt").writeText(BackgroundPlacement.encode(placement))
             ChatBackgrounds.makeImageId("$base.jpg")
         } catch (e: Exception) {
             Log.w(TAG, "Failed to re-bake chat background $id", e)
@@ -137,6 +157,35 @@ class ChatBackgroundImageStore @Inject constructor(
         val file = File(dir, "${fileName.substringBeforeLast('.')}.placement.txt")
         if (!file.exists()) return@withContext null
         runCatching { BackgroundPlacement.decode(file.readText()) }.getOrNull()
+    }
+
+    /**
+     * Returns the cached colour palette for a custom wallpaper.
+     *
+     * Older wallpapers without a palette sidecar are analysed on demand and
+     * cached for future requests. All file and bitmap operations run on IO.
+     */
+    suspend fun paletteFor(id: String): WallpaperColorPalette? = withContext(Dispatchers.IO) {
+        val imageFile = fileFor(id) ?: return@withContext null
+        val base = imageFile.name.substringBeforeLast('.')
+        val paletteFile = File(dir, "$base.palette.txt")
+
+        readPalette(paletteFile)?.let { return@withContext it }
+
+        val bitmap = BitmapFactory.decodeFile(imageFile.absolutePath)
+            ?: return@withContext null
+
+        try {
+            val palette = extractPalette(bitmap) ?: return@withContext null
+
+            runCatching {
+                writePalette(palette, paletteFile)
+            }
+
+            palette
+        } finally {
+            bitmap.recycle()
+        }
     }
 
     /** Oriented (post-EXIF) pixel size of a gallery [source], swapping width/height when the
@@ -178,6 +227,7 @@ class ChatBackgroundImageStore @Inject constructor(
         runCatching { File(dir, fileName).delete() }
         runCatching { File(dir, "$base.src.jpg").delete() }
         runCatching { File(dir, "$base.placement.txt").delete() }
+        runCatching { File(dir, "$base.palette.txt").delete() }
         Unit
     }
 
@@ -279,12 +329,14 @@ class ChatBackgroundImageStore @Inject constructor(
         runCatching { File(dir, "$base.jpg").delete() }
         runCatching { File(dir, "$base.src.jpg").delete() }
         runCatching { File(dir, "$base.placement.txt").delete() }
+        runCatching { File(dir, "$base.palette.txt").delete() }
     }
 
     companion object {
         private const val TAG = "ChatBgImageStore"
         private const val MAX_DIMENSION = 1440
         private const val JPEG_QUALITY = 85
+        private const val PALETTE_SAMPLE_SIZE = 32
 
         /** An orphaned image — no thread override references it, and no app-level preference
          *  (global chat default or home-screen background) does either — can be deleted.
