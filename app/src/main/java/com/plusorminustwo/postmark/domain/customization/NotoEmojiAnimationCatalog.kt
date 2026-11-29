@@ -240,6 +240,6 @@ object NotoEmojiAnimationCatalog {
         }
 
         return emojis.toList()
-        }
-
+    }
+}
             
