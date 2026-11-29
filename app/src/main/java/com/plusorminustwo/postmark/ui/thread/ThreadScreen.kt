@@ -1530,6 +1530,7 @@ private fun ThreadContent(
                         ThreadGestureTipsCard(onDismiss = onDismissThreadTips)
                     }
                     ReplyBar(
+                                            containerColor = wallpaperChromeColor.takeIf { wallpaperPalette != null },
                     text                  = uiState.replyText,
                     pendingAttachments    = uiState.pendingAttachments,
                     // O(1) via the prebuilt index — a linear find here ran per keystroke
@@ -3530,6 +3531,7 @@ private fun ReplyBar(
     onRequestCameraCapture: () -> Unit = {},
     onCameraCaptureResult: (Boolean) -> Unit = {},
     cameraCaptureRequestEvent: SharedFlow<String> = MutableSharedFlow(),
+    containerColor: Color? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -3633,7 +3635,7 @@ private fun ReplyBar(
 
     Column(modifier = modifier) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+            Surface(color = containerColor ?: MaterialTheme.colorScheme.surfaceContainer) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
