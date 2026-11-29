@@ -28,6 +28,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import com.plusorminustwo.postmark.domain.customization.NotoEmojiAnimationCatalog
+import com.plusorminustwo.postmark.domain.customization.OfflineEmojiAnimationStore
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.plusorminustwo.postmark.data.preferences.BubbleFontScaleRepository
 import com.plusorminustwo.postmark.domain.customization.ChatBackgrounds
@@ -68,6 +78,25 @@ fun AppearanceScreen(
     val useDynamicColor by viewModel.useDynamicColor.collectAsState()
     val appAccentArgb by viewModel.appAccentArgb.collectAsState()
 
+        val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+
+    var installedAnimationCount by remember { mutableStateOf(0) }
+    var showEmojiInstallDialog by remember { mutableStateOf(false) }
+    var isInstallingAnimations by remember { mutableStateOf(false) }
+    var completedAnimations by remember { mutableStateOf(0) }
+    var totalAnimations by remember { mutableStateOf(0) }
+    var animationInstallStatus by remember {
+        mutableStateOf("Download animated emoji for offline playback.")
+    }
+    var animationInstallFinished by remember { mutableStateOf(false) }
+    var animationInstallJob by remember { mutableStateOf<Job?>(null) }
+
+    LaunchedEffect(context) {
+        installedAnimationCount = withContext(Dispatchers.IO) {
+            OfflineEmojiAnimationStore.getInstalledAnimationCount(context)
+        }
+    }
     val isDarkTheme = isAppInDarkTheme()
     var showAppAccentDialog by remember { mutableStateOf(false) }
     var showFontDialog by remember { mutableStateOf(false) }
@@ -190,6 +219,146 @@ fun AppearanceScreen(
             onDismiss = { showAppAccentDialog = false }
         )
     }
+        if (showEmojiInstallDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                if (!isInstallingAnimations) {
+                    showEmojiInstallDialog = false
+                }
+            },
+            title = {
+                Text("Offline emoji animations")
+            },
+            text = {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        "Download the available animated emoji files once. " +
+                            "They will be stored on this device and can then play offline."
+                    )
+
+                    if (isInstallingAnimations) {
+                        LinearProgressIndicator(
+                            progress = {
+                                if (totalAnimations > 0) {
+                                    completedAnimations.toFloat() /
+                                        totalAnimations.toFloat()
+                                } else {
+                                    0f
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+
+                    Text(animationInstallStatus)
+
+                    if (totalAnimations > 0) {
+                        Text(
+                            "$completedAnimations of $totalAnimations animations processed",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    Text(
+                        "$installedAnimationCount animations currently stored on this device",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (isInstallingAnimations) {
+                            animationInstallJob?.cancel()
+                        } else if (animationInstallFinished) {
+                            showEmojiInstallDialog = false
+                        } else {
+                            animationInstallJob = coroutineScope.launch {
+                                isInstallingAnimations = true
+                                animationInstallFinished = false
+                                completedAnimations = 0
+                                totalAnimations = 0
+                                animationInstallStatus = "Loading animation catalog..."
+
+                                try {
+                                    val emojis = NotoEmojiAnimationCatalog.load(context)
+
+                                    if (emojis.isEmpty()) {
+                                        animationInstallStatus =
+                                            "Couldn't load the animation catalog. " +
+                                                "Check your internet connection and try again."
+                                        return@launch
+                                    }
+
+                                    totalAnimations = emojis.size
+                                    animationInstallStatus =
+                                        "Preparing ${emojis.size} available animations..."
+
+                                    val report = OfflineEmojiAnimationStore.installPack(
+                                        context = context,
+                                        emojis = emojis
+                                    ) { completed, total ->
+                                        completedAnimations = completed
+                                        totalAnimations = total
+                                        animationInstallStatus =
+                                            "Installing animations..."
+                                    }
+
+                                    installedAnimationCount = withContext(Dispatchers.IO) {
+                                        OfflineEmojiAnimationStore
+                                            .getInstalledAnimationCount(context)
+                                    }
+
+                                    animationInstallStatus = if (report.failed == 0) {
+                                        "All available animations have been installed successfully."
+                                    } else {
+                                        "${report.successful} of ${report.total} animations " +
+                                            "are ready. ${report.failed} failed. " +
+                                            "You can try again to install the missing ones."
+                                    }
+
+                                    animationInstallFinished = true
+                                } catch (cancelled: CancellationException) {
+                                    animationInstallStatus =
+                                        "Installation cancelled. You can resume it later."
+                                    throw cancelled
+                                } catch (exception: Exception) {
+                                    animationInstallStatus =
+                                        "Installation failed. Please try again."
+                                } finally {
+                                    isInstallingAnimations = false
+                                    animationInstallJob = null
+                                }
+                            }
+                        }
+                    }
+                ) {
+                    Text(
+                        when {
+                            isInstallingAnimations -> "Cancel download"
+                            animationInstallFinished -> "Done"
+                            else -> "Install animations"
+                        }
+                    )
+                }
+            },
+            dismissButton = {
+                if (!isInstallingAnimations) {
+                    TextButton(
+                        onClick = {
+                            showEmojiInstallDialog = false
+                        }
+                    ) {
+                        Text("Close")
+                    }
+                }
+            }
+        )
+        }
 
     Scaffold(
         topBar = {
@@ -292,6 +461,25 @@ fun AppearanceScreen(
                 isDarkTheme = isDarkTheme,
                 imageFile = viewModel::chatBackgroundImageFile,
                 onClick = { backgroundDialogTarget = BackgroundTarget.HOME }
+            )
+                        HorizontalDivider()
+
+            SettingsRow(
+                icon = {
+                    Icon(Icons.Default.AutoAwesome, null)
+                },
+                title = "Offline emoji animations",
+                subtitle = if (installedAnimationCount > 0) {
+                    "$installedAnimationCount animations stored on this device"
+                } else {
+                    "Download animated emoji for offline playback"
+                },
+                onClick = {
+                    animationInstallFinished = false
+                    animationInstallStatus =
+                        "Download animated emoji for offline playback."
+                    showEmojiInstallDialog = true
+                }
             )
         }
     }
