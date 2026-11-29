@@ -250,9 +250,12 @@ object OfflineEmojiAnimationStore {
         var completed = 0
 
         for (emoji in uniqueEmojis) {
-            if (getLocalAnimation(context, emoji) != null) {
-                alreadyInstalled++
-            } else {
+            val key = getAnimationKey(emoji)!!
+val localFile = getAnimationFile(context, key)
+
+if (localFile.isFile && isValidAnimation(localFile)) {
+    alreadyInstalled++
+} else {
                 val result = installAnimation(context, emoji)
 
                 if (result != null) {
