@@ -406,7 +406,10 @@ fun ConversationsScreen(
                                             }
                                         )
                                     }
-                                    HorizontalDivider()
+                                    HorizontalDivider(
+    modifier = Modifier.padding(start = 72.dp),
+    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+)
                                 }
                             }
                         }
@@ -851,8 +854,12 @@ private fun ThreadRow(
         modifier = Modifier
             .fillMaxWidth()
             .background(
-                if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
-            )
+    when {
+        selected -> MaterialTheme.colorScheme.primaryContainer
+        unreadCount > 0 -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.16f)
+        else -> Color.Transparent
+    }
+)
             .combinedClickable(
                 onClick = { if (selectionMode) onToggleSelect() else onClick() },
                 onLongClick = {
@@ -896,13 +903,18 @@ private fun ThreadRow(
                 overflow = TextOverflow.Ellipsis
             )
             if (thread.lastMessagePreview.isNotEmpty()) {
-                Text(
-                    text = thread.lastMessagePreview,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+    Text(
+        text = thread.lastMessagePreview,
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (unreadCount > 0) {
+            MaterialTheme.colorScheme.onSurface
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
+    )
+            }
             }
         }
         // Recency-appropriate label ("just now", "5m", "9:41 AM", "Mon", "Apr 25").
@@ -919,10 +931,19 @@ private fun ThreadRow(
             )
         }
         Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+    text = label,
+    style = MaterialTheme.typography.labelSmall,
+    color = if (unreadCount > 0) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    },
+    fontWeight = if (unreadCount > 0) {
+        FontWeight.SemiBold
+    } else {
+        FontWeight.Normal
+    }
+)
         // Unread-message badge — shown when there is at least one unread message.
         if (unreadCount > 0) {
             Badge { Text(unreadCount.coerceAtMost(99).toString()) }
