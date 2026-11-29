@@ -25,9 +25,6 @@ data class WallpaperColorPalette(
  */
 object WallpaperColorExtractor {
 
-    private const val COLOR_BITS = 5
-    private const val CHANNEL_LEVELS = 1 shl COLOR_BITS
-    private const val CHANNEL_MASK = CHANNEL_LEVELS - 1
 
     /**
      * Returns null when no usable pixels are supplied.
