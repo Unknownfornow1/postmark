@@ -1596,6 +1596,17 @@ private fun ThreadContent(
                             else Color.White.copy(alpha = 0.4f)
                         )
                 )
+                                // Subtle colour wash connects the wallpaper to the
+                // coordinated top bar and composer surfaces.
+                wallpaperPalette?.let { palette ->
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .background(
+                                Color(palette.dominantArgb).copy(alpha = 0.10f)
+                            )
+                    )
+                }
             }
                 Column(modifier = Modifier.fillMaxSize().padding(padding)) {
                 // Suspected-spam banner in normal content flow at the top of the message area:
