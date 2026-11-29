@@ -242,44 +242,4 @@ object NotoEmojiAnimationCatalog {
         return emojis.toList()
         }
 
-            val codePointSequence = name
-                .removePrefix("emoji_u")
-
-            if (
-                !codePointSequence.matches(
-                    Regex("[0-9a-fA-F]+(_[0-9a-fA-F]+)*")
-                )
-            ) {
-                continue
-            }
-
-            val codePoints = codePointSequence
-                .split("_")
-                .mapNotNull { part ->
-                    part.toIntOrNull(16)
-                }
-
-            if (codePoints.isEmpty()) {
-                continue
-            }
-
-            if (codePoints.any { codePoint ->
-                    !Character.isValidCodePoint(codePoint) ||
-                        codePoint in 0xD800..0xDFFF
-                }
-            ) {
-                continue
-            }
-
-            val emoji = String(
-                codePoints.toIntArray(),
-                0,
-                codePoints.size
-            )
-
-            emojis.add(emoji)
-        }
-
-        return emojis.toList()
-    }
-}
+            
