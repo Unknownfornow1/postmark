@@ -64,6 +64,7 @@ import com.plusorminustwo.postmark.domain.customization.CopyFormatOptions
 import com.plusorminustwo.postmark.domain.customization.TimestampPreference
 import com.plusorminustwo.postmark.service.audio.VoiceMemoRecorder
 import com.plusorminustwo.postmark.service.customization.ChatBackgroundImageStore
+import com.plusorminustwo.postmark.domain.customization.WallpaperColorPalette
 import com.plusorminustwo.postmark.service.sms.ActiveThreadTracker
 import com.plusorminustwo.postmark.service.sms.IncomingNotifier
 import com.plusorminustwo.postmark.service.sms.ConversationReadMarker
@@ -334,6 +335,10 @@ private var smartReplyRequestId = 0
      *  id or the file is missing (e.g. an id restored on a device without the bytes).
      *  Exposed so [ThreadContent] can render the image without injecting the store. */
     fun chatBackgroundImageFile(id: String): java.io.File? = chatBackgroundImageStore.fileFor(id)
+    /** Loads the cached or extracted palette for a custom wallpaper.
+ *  The store handles all disk and bitmap work on IO. */
+suspend fun chatBackgroundPalette(id: String): WallpaperColorPalette? =
+    chatBackgroundImageStore.paletteFor(id)
 
     /** Global app accent (packed ARGB); null = Postmark's own brand blue. Read here
      *  (not just by [com.plusorminustwo.postmark.ui.theme.PostmarkTheme]) so an
