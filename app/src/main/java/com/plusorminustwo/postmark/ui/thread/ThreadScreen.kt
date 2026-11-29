@@ -74,7 +74,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.emoji2.emojipicker.E
+import androidx.emoji2.emojipicker.EmojiPickerView
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
@@ -873,16 +873,17 @@ private fun ThreadContent(
     }
         // A restrained wallpaper tint for the top bar and composer.
     // The theme surface remains the base to preserve readable contrast.
+        val baseSurfaceContainer = MaterialTheme.colorScheme.surfaceContainer
+
     val wallpaperChromeColor = remember(
         wallpaperPalette?.dominantArgb,
-        MaterialTheme.colorScheme.surfaceContainer
+        baseSurfaceContainer
     ) {
-        val base = MaterialTheme.colorScheme.surfaceContainer
         wallpaperPalette?.let { palette ->
             Color(palette.dominantArgb)
                 .copy(alpha = 0.12f)
-                .compositeOver(base)
-        } ?: base
+                .compositeOver(baseSurfaceContainer)
+        } ?: baseSurfaceContainer
     }
 
     // Real navigation-bar height, read from THIS (Activity) window — not the image
