@@ -74,8 +74,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.emoji2.emojipicker.EmojiPickerView
-import com.airbnb.lottie.LottieComposition
+import androidx.emoji2.emojipicker.E
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
@@ -138,6 +137,7 @@ import com.plusorminustwo.postmark.domain.voicememo.formatMemoDuration
 import com.plusorminustwo.postmark.domain.voicememo.shouldCancelDrag
 import com.plusorminustwo.postmark.domain.voicememo.shouldLatchLock
 import com.plusorminustwo.postmark.domain.customization.BubbleStylePreference
+import com.plusorminustwo.postmark.domain.customization.OfflineEmojiAnimationStore
 import com.plusorminustwo.postmark.ui.theme.PostmarkTheme
 import com.plusorminustwo.postmark.domain.customization.CopyFormatOptions
 import com.plusorminustwo.postmark.domain.customization.TimestampPreference
@@ -6843,71 +6843,65 @@ private fun ThreadNewMessageScrollEffect(
         }
     }
 }
-private fun notoEmojiAnimationUrl(emoji: String): String? {
-    val codePoints = emoji.codePoints().toArray()
-        .filter { it != 0xFE0F && it != 0xFE0E }
-
-    if (codePoints.size != 1) return null
-
-    val codePoint = codePoints.single().toString(16)
-    return "https://fonts.gstatic.com/s/e/notoemoji/latest/$codePoint/lottie.json"
-}
 
 @Composable
 private fun AnimatedEmojiBubble(
     emoji: String,
     modifier: Modifier = Modifier
 ) {
-    val animationUrl = remember(emoji) {
-        notoEmojiAnimationUrl(emoji)
-    }
+    val context = LocalContext.current
 
-    if (animationUrl == null) {
+    val animationFile = OfflineEmojiAnimationStore.getLocalAnimation(
+        context = context,
+        emoji = emoji
+    )
+
+    if (animationFile == null) {
         Text(
-            text = emoji,
-            fontSize = 36.sp,
+            text = "Animation not installed",
+            fontSize = 12.sp,
             modifier = modifier
         )
         return
     }
 
     val lottieResult = rememberLottieComposition(
-    LottieCompositionSpec.Url(animationUrl)
-)
+        LottieCompositionSpec.File(animationFile.absolutePath)
+    )
 
-val composition = lottieResult.value
+    val composition = lottieResult.value
 
-when {
-    lottieResult.isLoading -> {
-        Text(
-            text = "Loading animation...",
-            fontSize = 12.sp,
-            modifier = modifier
-        )
+    when {
+        lottieResult.isLoading -> {
+            Text(
+                text = "Loading animation...",
+                fontSize = 12.sp,
+                modifier = modifier
+            )
+        }
+
+        lottieResult.isFailure -> {
+            Text(
+                text = "Animation unavailable",
+                fontSize = 12.sp,
+                modifier = modifier
+            )
+        }
+
+        composition != null -> {
+            LottieAnimation(
+                composition = composition,
+                iterations = LottieConstants.IterateForever,
+                modifier = modifier.size(64.dp)
+            )
+        }
+
+        else -> {
+            Text(
+                text = "Animation unavailable",
+                fontSize = 12.sp,
+                modifier = modifier
+            )
+        }
     }
-
-    lottieResult.isFailure -> {
-        Text(
-            text = "Animation error: ${lottieResult.error}",
-            fontSize = 12.sp,
-            modifier = modifier
-        )
-    }
-
-    composition != null -> {
-        LottieAnimation(
-            composition = composition,
-            iterations = LottieConstants.IterateForever,
-            modifier = modifier.size(64.dp)
-        )
-    }
-
-    else -> {
-        Text(
-            text = emoji,
-            fontSize = 36.sp,
-            modifier = modifier
-        )
-    }
-}
 }
