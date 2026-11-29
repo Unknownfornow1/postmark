@@ -111,6 +111,15 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+        /**
+     * Handles external SMS/MMS intents delivered to an existing singleTask
+     * activity, such as when Postmark is already running.
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        readPendingOpenThreadId(intent)
+    }
 
         
     /** Publishes the notification's target thread id (and optional scroll-to message id, set
