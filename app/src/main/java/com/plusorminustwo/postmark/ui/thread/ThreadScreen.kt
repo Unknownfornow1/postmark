@@ -130,6 +130,7 @@ import androidx.compose.ui.tooling.preview.Devices
 import com.plusorminustwo.postmark.domain.model.Thread
 import com.plusorminustwo.postmark.domain.customization.ChatBackgrounds
 import com.plusorminustwo.postmark.domain.customization.ContactPalette
+import com.plusorminustwo.postmark.domain.customization.WallpaperColorPalette
 import com.plusorminustwo.postmark.domain.thread.centeredScrollOffsetReverseLayout
 import com.plusorminustwo.postmark.domain.voicememo.VoiceMemoEvent
 import com.plusorminustwo.postmark.domain.voicememo.VoiceMemoPhase
@@ -306,6 +307,17 @@ LaunchedEffect(uiState.messages) {
     val bubbleStyle by viewModel.bubbleStyle.collectAsState()
     // Global default chat background — overridden per-thread when uiState.thread.chatBackgroundId is set.
     val globalChatBackgroundId by viewModel.globalChatBackgroundId.collectAsState()
+        // Palette extracted from the active custom-image wallpaper.
+    var wallpaperPalette by remember { mutableStateOf<WallpaperColorPalette?>(null) }
+    LaunchedEffect(uiState.thread?.chatBackgroundId, globalChatBackgroundId) {
+        val id = uiState.thread?.chatBackgroundId ?: globalChatBackgroundId
+        wallpaperPalette = null
+        wallpaperPalette = if (id != null && ChatBackgrounds.isImageId(id)) {
+            viewModel.chatBackgroundPalette(id)
+        } else {
+            null
+        }
+    }
     // Global app accent (Phase I) — feeds the sent-bubble default content-color fallback below.
     val appAccentArgb by viewModel.appAccentArgb.collectAsState()
     // address → name for group threads; empty for 1:1 (doubles as the group signal).
@@ -479,6 +491,7 @@ LaunchedEffect(uiState.messages) {
         bubbleStyle = bubbleStyle,
         globalChatBackgroundId = globalChatBackgroundId,
         chatBackgroundFile = chatBackgroundFile,
+        wallpaperPalette = wallpaperPalette,
         appAccentArgb = appAccentArgb,
         participantNames = participantNames,
         groupSendSupported = viewModel.groupSendSupported,
@@ -603,6 +616,8 @@ private fun ThreadContent(
     // Resolves a custom-image chat-background id to its File (Phase J); returns null for
     // non-image ids or a missing file. Supplied by ThreadScreen (ViewModel owns the store).
     chatBackgroundFile: (String) -> java.io.File? = { null },
+    // Extracted colours for the active custom wallpaper; null for other backgrounds.
+    wallpaperPalette: WallpaperColorPalette? = null,
     // Global app accent (Phase I customization); null = Postmark's own brand blue.
     // Feeds the sent-bubble default content-color fallback in bubbleAccentColors below —
     // PostmarkTheme applies the accent to primaryContainer itself; this is the other
