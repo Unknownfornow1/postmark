@@ -186,6 +186,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.isUnspecified
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import kotlin.math.roundToInt
@@ -870,6 +871,19 @@ private fun ThreadContent(
                 .map { Color(it) }
         )
     }
+        // A restrained wallpaper tint for the top bar and composer.
+    // The theme surface remains the base to preserve readable contrast.
+    val wallpaperChromeColor = remember(
+        wallpaperPalette?.dominantArgb,
+        MaterialTheme.colorScheme.surfaceContainer
+    ) {
+        val base = MaterialTheme.colorScheme.surfaceContainer
+        wallpaperPalette?.let { palette ->
+            Color(palette.dominantArgb)
+                .copy(alpha = 0.12f)
+                .compositeOver(base)
+        } ?: base
+    }
 
     // Real navigation-bar height, read from THIS (Activity) window — not the image
     // viewer/video player Dialogs' own windows, whose WindowInsets reporting proved
@@ -1480,8 +1494,8 @@ private fun ThreadContent(
                         }
                     }, 
                                         colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.Transparent,
-                        scrolledContainerColor = Color.Transparent
+                        containerColor = if (wallpaperPalette != null) wallpaperChromeColor else Color.Transparent,
+                        scrolledContainerColor = if (wallpaperPalette != null) wallpaperChromeColor else Color.Transparent
                     )
                 )
             }
