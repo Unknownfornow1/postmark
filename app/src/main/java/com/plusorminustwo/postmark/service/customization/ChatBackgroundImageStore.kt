@@ -261,6 +261,71 @@ File(dir, "$base.placement.txt").writeText(BackgroundPlacement.encode(placement)
     }
 
     // ── Internals ─────────────────────────────────────────────────────────────
+        /**
+     * Samples a small, evenly distributed grid from the displayed wallpaper.
+     * This keeps extraction inexpensive even for large photographs.
+     */
+    private fun extractPalette(bitmap: Bitmap): WallpaperColorPalette? {
+        if (bitmap.width <= 0 || bitmap.height <= 0) return null
+
+        val sampleWidth = minOf(bitmap.width, PALETTE_SAMPLE_SIZE)
+        val sampleHeight = minOf(bitmap.height, PALETTE_SAMPLE_SIZE)
+        val pixels = IntArray(sampleWidth * sampleHeight)
+
+        var index = 0
+
+        for (y in 0 until sampleHeight) {
+            val sourceY = ((y + 0.5f) * bitmap.height / sampleHeight)
+                .toInt()
+                .coerceIn(0, bitmap.height - 1)
+
+            for (x in 0 until sampleWidth) {
+                val sourceX = ((x + 0.5f) * bitmap.width / sampleWidth)
+                    .toInt()
+                    .coerceIn(0, bitmap.width - 1)
+
+                pixels[index++] = bitmap.getPixel(sourceX, sourceY)
+            }
+        }
+
+        return WallpaperColorExtractor.extract(pixels)
+    }
+
+    /**
+     * Stores the palette as three comma-separated values:
+     * dominant ARGB, accent ARGB, and whether the dominant colour is dark.
+     */
+    private fun writePalette(palette: WallpaperColorPalette, file: File) {
+        file.writeText(
+            "${palette.dominantArgb},${palette.accentArgb},${palette.isDark}"
+        )
+    }
+
+    /** Reads a cached palette, returning null if the file is missing or invalid. */
+    private fun readPalette(file: File): WallpaperColorPalette? {
+        if (!file.exists()) return null
+
+        val values = runCatching {
+            file.readText().trim().split(',')
+        }.getOrNull() ?: return null
+
+        if (values.size != 3) return null
+
+        val dominant = values[0].toIntOrNull() ?: return null
+        val accent = values[1].toIntOrNull() ?: return null
+
+        val isDark = when (values[2]) {
+            "true" -> true
+            "false" -> false
+            else -> return null
+        }
+
+        return WallpaperColorPalette(
+            dominantArgb = dominant,
+            accentArgb = accent,
+            isDark = isDark
+        )
+    }
 
     /**
      * Decodes [source] EXIF-corrected and downscaled to [MAX_DIMENSION]: a bounds pass to
