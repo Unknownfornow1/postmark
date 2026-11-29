@@ -188,7 +188,7 @@ object NotoEmojiAnimationCatalog {
      *
      * into their corresponding Unicode emoji strings.
      */
-    private fun parseCatalog(bytes: ByteArray): List<String> {
+        private fun parseCatalog(bytes: ByteArray): List<String> {
         val json = JSONObject(
             bytes.toString(Charsets.UTF_8)
         )
@@ -199,14 +199,48 @@ object NotoEmojiAnimationCatalog {
         val emojis = LinkedHashSet<String>()
 
         for (index in 0 until icons.length()) {
-            val name = icons
+            val codePointSequence = icons
                 .optJSONObject(index)
-                ?.optString("name")
+                ?.optString("codepoint")
                 ?: continue
 
-            if (!name.startsWith("emoji_u")) {
+            if (
+                !codePointSequence.matches(
+                    Regex("[0-9a-fA-F]+(_[0-9a-fA-F]+)*")
+                )
+            ) {
                 continue
             }
+
+            val parts = codePointSequence.split("_")
+            val codePoints = parts.mapNotNull { part ->
+                part.toIntOrNull(16)
+            }
+
+            if (codePoints.size != parts.size || codePoints.isEmpty()) {
+                continue
+            }
+
+            if (
+                codePoints.any { codePoint ->
+                    !Character.isValidCodePoint(codePoint) ||
+                        codePoint in 0xD800..0xDFFF
+                }
+            ) {
+                continue
+            }
+
+            val emoji = String(
+                codePoints.toIntArray(),
+                0,
+                codePoints.size
+            )
+
+            emojis.add(emoji)
+        }
+
+        return emojis.toList()
+        }
 
             val codePointSequence = name
                 .removePrefix("emoji_u")
