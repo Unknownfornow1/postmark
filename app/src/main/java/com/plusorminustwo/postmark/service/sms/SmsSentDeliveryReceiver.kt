@@ -58,6 +58,8 @@ class SmsSentDeliveryReceiver : BroadcastReceiver() {
         val roomId     = if (smsRowId > 0L) smsRowId else messageId
         if (roomId == -1L) return
 
+        // Capture the result before goAsync() clears the receiver's result reference.
+        val smsResultCode = resultCode
         val pendingResult = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
@@ -70,8 +72,8 @@ class SmsSentDeliveryReceiver : BroadcastReceiver() {
                          * Treating 0 as FAILED would cause a red-! flash even when the
                          * message goes through successfully.
                          */
-                        val isSendOk = resultCode == Activity.RESULT_OK   // -1 = success
-                        val isKnownFailure = resultCode > 0
+                        val isSendOk = smsResultCode == Activity.RESULT_OK
+                        val isKnownFailure = smsResultCode > 0
 
                         val partIndex = intent.getIntExtra(EXTRA_PART_INDEX, -1)
                         val partCount = intent.getIntExtra(EXTRA_PART_COUNT, -1)
@@ -81,7 +83,10 @@ class SmsSentDeliveryReceiver : BroadcastReceiver() {
                             /* Legacy PendingIntent from before this app update carried no
                              * part extras — fall back to the old direct per-result behaviour
                              * so an in-flight send from the previous version still resolves. */
-                            handleLegacySentResult(context, intent, roomId, smsRowId, isSendOk, isKnownFailure, address)
+                                handleLegacySentResult(
+                                context, intent, roomId, smsRowId,
+                                smsResultCode, isSendOk, isKnownFailure, address
+                            )
                         } else {
                             /* Aggregate every part through the tracker so a multipart send only
                              * goes SENT when ALL parts succeed, and a single failed part is
@@ -131,7 +136,7 @@ class SmsSentDeliveryReceiver : BroadcastReceiver() {
                                      * the last part (present for single-part reaction fallbacks) and
                                      * seed the orphaned-fallback requeue below. */
                                     applyFailedOutcome(
-                                        context, roomId, smsRowId, isQueueWorthyFailure(resultCode),
+                                        context, roomId, smsRowId, isQueueWorthyFailure(smsResultCode),
                                         address, intent.getStringExtra(EXTRA_BODY)
                                     )
                                 }
@@ -179,6 +184,7 @@ class SmsSentDeliveryReceiver : BroadcastReceiver() {
         intent: Intent,
         roomId: Long,
         smsRowId: Long,
+        resultCode: Int,
         isSendOk: Boolean,
         isKnownFailure: Boolean,
         address: String?,
