@@ -251,28 +251,27 @@ fun PostmarkTheme(
     val fontFamily = fontFamilyPreference.toFontFamilyOrNull()
 
     val baseTypography = remember {
-    createPostmarkTypography()
-}
-
-if (fontFamily == null) {
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = baseTypography,
-        content = content
-    )
-} else {
-    val typography = remember(fontFamily, baseTypography) {
-        applyFontFamily(baseTypography, fontFamily)
+        val baseTypography = remember {
+        createPostmarkTypography()
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = typography,
-        content = content
-    )
-}
+    if (fontFamily == null) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = baseTypography,
+            content = content
+        )
+    } else {
+        val typography = remember(fontFamily, baseTypography) {
+            applyFontFamily(baseTypography, fontFamily)
+        }
+
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = typography,
+            content = content
+        )
     }
-}
 
 /** Pure decision for whether [PostmarkTheme] should build a dynamic (wallpaper-derived)
  *  color scheme: the user must have opted in AND the device must be API 31+ (Android 12),
