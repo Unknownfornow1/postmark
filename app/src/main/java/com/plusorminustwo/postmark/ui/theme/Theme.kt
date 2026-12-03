@@ -27,86 +27,106 @@ import com.plusorminustwo.postmark.domain.customization.FontFamilyPreference
 import com.plusorminustwo.postmark.domain.customization.ThemePreference
 
 // ── Brand colors (dark) ──────────────────────────────────────────────────────
+// ── Material You brand palette ────────────────────────────────────────────────
 
-private val BgPrimary    = Color(0xFF1C1C1E)
-private val BgSecondary  = Color(0xFF2C2C2E)
-private val BgTertiary   = Color(0xFF3A3A3C)
+// Dark surfaces
+private val BgPrimary = Color(0xFF10141B)
+private val BgSecondary = Color(0xFF171D26)
+private val BgTertiary = Color(0xFF242D39)
 
-// Light theme's background constant, extracted (rather than left inline in
-// LightColorScheme below) so applyAppAccent can look up "the OTHER theme's
-// background" for inversePrimary without duplicating the literal.
-private val LightBgPrimary = Color(0xFFF2F2F7)
+// Light surfaces
+private val LightBgPrimary = Color(0xFFF5F7FC)
 
-private val TextPrimary   = Color(0xFFF5F5F0)
-private val TextSecondary = Color(0xFF8E8E93)
+// Text colours
+private val TextPrimary = Color(0xFFE6EAF2)
+private val TextSecondary = Color(0xFFB8C2D2)
 
-private val AccentBlue   = Color(0xFF378ADD)
-private val AccentGreen  = Color(0xFF30D158)
-private val AccentPurple = Color(0xFFBF5AF2)
+// Coordinated dark-theme accents
+private val AccentBlue = Color(0xFFA8C7FA)
+private val AccentGreen = Color(0xFF8BD5C2)
+private val AccentPurple = Color(0xFFD0B8F4)
 
-private val ContactBlueBg   = Color(0xFF1A3A5C)
-private val ContactGreenBg  = Color(0xFF1A3A2C)
-private val ContactPurpleBg = Color(0xFF2C1A3A)
+// Coordinated light-theme accents
+private val LightAccentBlue = Color(0xFF315F9B)
+private val LightAccentGreen = Color(0xFF27685B)
+private val LightAccentPurple = Color(0xFF70509A)
+
+// Dark-theme tonal containers
+private val ContactBlueBg = Color(0xFF29496D)
+private val ContactGreenBg = Color(0xFF173D37)
+private val ContactPurpleBg = Color(0xFF3A2B52)
 
 // ── Material 3 dark color scheme ─────────────────────────────────────────────
 
 private val DarkColorScheme = darkColorScheme(
-    background          = BgPrimary,
-    surface             = BgSecondary,
-    surfaceVariant      = BgTertiary,
-    onBackground        = TextPrimary,
-    onSurface           = TextPrimary,
-    onSurfaceVariant    = TextSecondary,
-    primary             = AccentBlue,
-    onPrimary           = Color(0xFFFFFFFF),
-    primaryContainer    = ContactBlueBg,
-    onPrimaryContainer  = AccentBlue,
-    secondary           = AccentGreen,
-    onSecondary         = Color(0xFF000000),
-    secondaryContainer  = ContactGreenBg,
-    onSecondaryContainer = AccentGreen,
-    tertiary            = AccentPurple,
-    onTertiary          = Color(0xFFFFFFFF),
-    tertiaryContainer   = ContactPurpleBg,
-    onTertiaryContainer = AccentPurple,
-    outline             = BgTertiary,
-    outlineVariant      = BgTertiary,
-    error               = Color(0xFFFF453A),
-    onError             = Color(0xFFFFFFFF),
-    scrim               = Color(0xFF000000),
-    inverseSurface      = TextPrimary,
-    inverseOnSurface    = BgPrimary,
-    inversePrimary      = Color(0xFF0056B3),
+    background = BgPrimary,
+    surface = BgSecondary,
+    surfaceVariant = BgTertiary,
+    onBackground = TextPrimary,
+    onSurface = TextPrimary,
+    onSurfaceVariant = TextSecondary,
+
+    primary = AccentBlue,
+    onPrimary = Color(0xFF10243D),
+    primaryContainer = ContactBlueBg,
+    onPrimaryContainer = Color(0xFFD8E6FF),
+
+    secondary = AccentGreen,
+    onSecondary = Color(0xFF082D27),
+    secondaryContainer = ContactGreenBg,
+    onSecondaryContainer = Color(0xFFC5F1E5),
+
+    tertiary = AccentPurple,
+    onTertiary = Color(0xFF24143B),
+    tertiaryContainer = ContactPurpleBg,
+    onTertiaryContainer = Color(0xFFEBDDFF),
+
+    outline = Color(0xFF536171),
+    outlineVariant = Color(0xFF354252),
+
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
+
+    scrim = Color(0xFF000000),
+    inverseSurface = Color(0xFFE6EAF2),
+    inverseOnSurface = Color(0xFF242B35),
+    inversePrimary = LightAccentBlue,
 )
 
 // ── Material 3 light color scheme ────────────────────────────────────────────
 
 private val LightColorScheme = lightColorScheme(
-    background          = LightBgPrimary,
-    surface             = Color(0xFFFFFFFF),
-    surfaceVariant      = Color(0xFFE5E5EA),
-    onBackground        = Color(0xFF1C1C1E),
-    onSurface           = Color(0xFF1C1C1E),
-    onSurfaceVariant    = Color(0xFF3C3C43),
-    primary             = AccentBlue,
-    onPrimary           = Color(0xFFFFFFFF),
-    primaryContainer    = Color(0xFFD6E8FA),
-    onPrimaryContainer  = Color(0xFF0056B3),
-    secondary           = AccentGreen,
-    onSecondary         = Color(0xFFFFFFFF),
-    secondaryContainer  = Color(0xFFD1F5DC),
-    onSecondaryContainer = Color(0xFF1A7A3A),
-    tertiary            = AccentPurple,
-    onTertiary          = Color(0xFFFFFFFF),
-    tertiaryContainer   = Color(0xFFEDD6FC),
-    onTertiaryContainer = Color(0xFF6B1E8E),
-    outline             = Color(0xFFB8B8BD),
-    outlineVariant      = Color(0xFFE5E5EA),
-    error               = Color(0xFFFF3B30),
-    onError             = Color(0xFFFFFFFF),
-    inverseSurface      = Color(0xFF1C1C1E),
-    inverseOnSurface    = Color(0xFFF5F5F0),
-    inversePrimary      = AccentBlue,
+    background = LightBgPrimary,
+    surface = Color(0xFFFFFFFF),
+    surfaceVariant = Color(0xFFE9EEF6),
+    onBackground = Color(0xFF191D25),
+    onSurface = Color(0xFF191D25),
+    onSurfaceVariant = Color(0xFF465365),
+
+    primary = LightAccentBlue,
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFDCE8F8),
+    onPrimaryContainer = Color(0xFF183B68),
+
+    secondary = LightAccentGreen,
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFD5EEE7),
+    onSecondaryContainer = Color(0xFF164D42),
+
+    tertiary = LightAccentPurple,
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFEBDDFA),
+    onTertiaryContainer = Color(0xFF4D326F),
+
+    outline = Color(0xFF737F90),
+    outlineVariant = Color(0xFFD8DFE9),
+
+    error = Color(0xFFBA1A1A),
+    onError = Color(0xFFFFFFFF),
+
+    inverseSurface = Color(0xFF2A303A),
+    inverseOnSurface = Color(0xFFF0F2F8),
+    inversePrimary = AccentBlue,
 )
 
 // ── Theme entry point ─────────────────────────────────────────────────────────
