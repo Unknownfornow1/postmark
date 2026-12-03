@@ -272,7 +272,7 @@ fun PostmarkTheme(
             content = content
         )
     }
-
+    }
 /** Pure decision for whether [PostmarkTheme] should build a dynamic (wallpaper-derived)
  *  color scheme: the user must have opted in AND the device must be API 31+ (Android 12),
  *  the minimum SDK level `dynamicDarkColorScheme`/`dynamicLightColorScheme` support. This
