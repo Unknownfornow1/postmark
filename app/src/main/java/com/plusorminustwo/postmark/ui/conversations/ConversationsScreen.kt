@@ -887,7 +887,7 @@ private fun ThreadRow(
         },
         shape = MaterialTheme.shapes.large
     )
-    .padding(horizontal = 16.dp, vertical = 10.dp),
+    .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -896,7 +896,7 @@ private fun ThreadRow(
         if (selected) {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center
@@ -909,10 +909,11 @@ private fun ThreadRow(
             }
         } else {
             ContactAvatar(
-                address = thread.address,
-                name = thread.nickname ?: thread.displayName,
-                overrideColor = thread.accentColorArgb?.let { Color(it) }
-            )
+    address = thread.address,
+    name = thread.nickname ?: thread.displayName,
+    size = 48.dp,
+    overrideColor = thread.accentColorArgb?.let { Color(it) }
+)
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
