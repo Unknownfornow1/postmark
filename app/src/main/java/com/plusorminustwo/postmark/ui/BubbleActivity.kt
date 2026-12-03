@@ -25,6 +25,7 @@ intent.putExtra("threadId", threadId)
             PostmarkTheme {
                 ThreadScreen(
                     threadId = threadId,
+                    updateNotificationOnResume = false,
                     onBack = { finish() }
                 )
             }
