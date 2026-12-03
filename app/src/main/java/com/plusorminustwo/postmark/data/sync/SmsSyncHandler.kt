@@ -18,6 +18,7 @@ import com.plusorminustwo.postmark.domain.model.Message
 import com.plusorminustwo.postmark.domain.model.MessageAttachment
 import com.plusorminustwo.postmark.domain.model.MMS_ID_OFFSET
 import com.plusorminustwo.postmark.service.sms.ActiveThreadTracker
+import com.plusorminustwo.postmark.service.sms.ConversationReadMarker
 import com.plusorminustwo.postmark.service.sms.IncomingNotifier
 import com.plusorminustwo.postmark.service.sms.MmsManagerWrapper
 import com.plusorminustwo.postmark.domain.model.previewText
@@ -651,6 +652,7 @@ class SmsSyncHandler @Inject constructor(
                 messageRepository.deleteOptimisticMessages(threadId, isMms = false)
                 threadRepository.updateLastMessageAt(threadId, latest.timestamp)
                 threadRepository.updateLastMessagePreview(threadId, latest.previewText)
+                markActiveThreadReadIfNeeded(threadId)
             }
         }
         // Clean up optimistic SMS rows for threads that only received reaction fallbacks.
@@ -862,6 +864,7 @@ class SmsSyncHandler @Inject constructor(
             threadRepository.updateLastMessageAt(threadId, latest.timestamp)
             // Use emoji label for media-only MMS in the thread preview.
             threadRepository.updateLastMessagePreview(threadId, latest.previewText)
+            markActiveThreadReadIfNeeded(threadId)
 
             // ── Notification for newly-arrived incoming MMS (GROUP_MESSAGING_SPEC §4.1) ──
             // One notification per thread this pass (the newest received message), mirroring
@@ -1128,6 +1131,36 @@ class SmsSyncHandler @Inject constructor(
      * DirectReplyReceiver always sends a plain address-based text reply, which is exactly
      * as valid for a 1:1 MMS sender as it is for an SMS sender — no new plumbing needed.
      */
+     private suspend fun markActiveThreadReadIfNeeded(threadId: Long) {
+    if (activeThreadTracker.activeThreadId != threadId) return
+
+    val thread = threadRepository.getById(threadId)
+
+    ConversationReadMarker.buildUpdates(
+        threadId,
+        thread?.address.orEmpty()
+    ).forEach { update ->
+        try {
+            val uri = when (update.table) {
+                ConversationReadMarker.Table.SMS -> Telephony.Sms.CONTENT_URI
+                ConversationReadMarker.Table.MMS -> Telephony.Mms.CONTENT_URI
+            }
+
+            context.contentResolver.update(
+                uri,
+                android.content.ContentValues().apply {
+                    put(Telephony.Sms.READ, 1)
+                },
+                update.selection,
+                update.selectionArgs.toTypedArray()
+            )
+        } catch (_: Exception) {
+        }
+    }
+
+    messageRepository.markAllRead(threadId)
+     }
+     
     private suspend fun notifyIncomingMms(threadId: Long, message: Message) {
         /* Sync-time notification needs two gates the SMS broadcast path gets for free
          * from SMS_DELIVER's default-app-only dispatch:
