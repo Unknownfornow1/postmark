@@ -908,12 +908,12 @@ private fun ThreadRow(
                 )
             }
         } else {
-            ContactAvatar(
-    address = thread.address,
-    name = thread.nickname ?: thread.displayName,
-    size = 48.dp,
-    overrideColor = thread.accentColorArgb?.let { Color(it) }
-)
+                        ContactAvatar(
+                address = thread.address,
+                name = thread.nickname ?: thread.displayName,
+                size = 48.dp,
+                overrideColor = thread.accentColorArgb?.let { Color(it) }
+            )
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
