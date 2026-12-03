@@ -185,8 +185,10 @@ private var smartReplyRequestId = 0
      * the notification banner. Driven by ThreadScreen's ON_RESUME/ON_PAUSE so the tracker
      * follows what the user is actually looking at, not merely which ViewModel exists.
      */
-    fun onScreenResumed() {
+    fun onScreenResumed(updateNotification: Boolean = true) {
     activeThreadTracker.setActive(threadId)
+
+    if (!updateNotification) return
 
     viewModelScope.launch {
         val thread = threadRepository.getById(threadId) ?: return@launch
