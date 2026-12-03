@@ -870,22 +870,24 @@ private fun ThreadRow(
 
     Row(
         modifier = Modifier
-            .fillMaxWidth()
-            .background(
-    when {
-        selected -> MaterialTheme.colorScheme.primaryContainer
-        unreadCount > 0 -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.16f)
-        else -> Color.Transparent
-    }
-)
-            .combinedClickable(
-                onClick = { if (selectionMode) onToggleSelect() else onClick() },
-                onLongClick = {
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onLongPress()
-                }
-            )
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+    .fillMaxWidth()
+    .combinedClickable(
+        onClick = { if (selectionMode) onToggleSelect() else onClick() },
+        onLongClick = {
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            onLongPress()
+        }
+    )
+    .padding(horizontal = 8.dp, vertical = 2.dp)
+    .background(
+        color = when {
+            selected -> MaterialTheme.colorScheme.primaryContainer
+            unreadCount > 0 -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.16f)
+            else -> Color.Transparent
+        },
+        shape = MaterialTheme.shapes.large
+    )
+    .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
