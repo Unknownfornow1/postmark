@@ -256,7 +256,13 @@ fun ConversationsScreen(
                     )
                 } else {
                     TopAppBar(
-                        title = { Text("Postmark") },
+                        title = {
+    Text(
+        "Postmark",
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.SemiBold
+    )
+},
                         // Let the background run behind the bar too — an opaque bar over a photo
                         // reads as a band across the top rather than one continuous surface.
                         colors = if (hasBackground) {
@@ -281,8 +287,20 @@ fun ConversationsScreen(
             // FAB: compose a new message to any contact or number. Hidden during selection.
             floatingActionButton = {
                 if (!selectionMode) {
-                    FloatingActionButton(onClick = onNewConversationClick) {
-                        Icon(Icons.Default.Edit, contentDescription = "New message")
+                    FloatingActionButton(
+    onClick = onNewConversationClick,
+    shape = MaterialTheme.shapes.large,
+    containerColor = MaterialTheme.colorScheme.primaryContainer,
+    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    elevation = FloatingActionButtonDefaults.elevation(
+        defaultElevation = 4.dp,
+        pressedElevation = 8.dp
+    )
+) {
+    Icon(
+        Icons.Default.Edit,
+        contentDescription = "New message"
+    )
                     }
                 }
             }
