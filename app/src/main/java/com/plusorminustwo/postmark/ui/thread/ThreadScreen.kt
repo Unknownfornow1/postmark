@@ -289,6 +289,7 @@ fun ThreadScreen(
     onForwardMessage: (Long) -> Unit = {},
     // Bulk forward from the selection bar — same picker, seeded with a whole id selection.
     onForwardMessages: (Collection<Long>) -> Unit = {},
+    updateNotificationOnResume: Boolean = true,
     viewModel: ThreadViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -376,7 +377,7 @@ LaunchedEffect(uiState.messages) {
                 // it. ON_PAUSE (not ON_STOP) so a partially-obscured thread still counts as
                 // "viewing"; the tracker's clear-on-match guard tolerates the pause-old/
                 // resume-new overlap during navigation between threads.
-                Lifecycle.Event.ON_RESUME -> viewModel.onScreenResumed()
+                Lifecycle.Event.ON_RESUME -> viewModel.onScreenResumed(updateNotificationOnResume)
                 Lifecycle.Event.ON_PAUSE -> viewModel.onScreenPaused()
                 else -> Unit
             }
