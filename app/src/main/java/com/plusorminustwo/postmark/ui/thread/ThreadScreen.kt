@@ -3649,9 +3649,21 @@ private fun ReplyBar(
     Column(modifier = modifier) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Surface(color = containerColor ?: MaterialTheme.colorScheme.surfaceContainer) {
-            Column(
+                        Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = if (containerColor != null) {
+                                listOf(
+                                    containerColor.copy(alpha = 0.22f),
+                                    containerColor.copy(alpha = 0.08f)
+                                )
+                            } else {
+                                listOf(Color.Transparent, Color.Transparent)
+                            }
+                        )
+                    )
                     .navigationBarsPadding()
                     .padding(horizontal = 8.dp, vertical = 6.dp)
             ) {
