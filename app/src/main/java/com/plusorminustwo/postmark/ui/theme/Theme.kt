@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import com.plusorminustwo.postmark.R
 import com.plusorminustwo.postmark.domain.customization.ColorMath
 import com.plusorminustwo.postmark.domain.customization.ContactPalette
@@ -128,6 +129,90 @@ private val LightColorScheme = lightColorScheme(
     inverseOnSurface = Color(0xFFF0F2F8),
     inversePrimary = AccentBlue,
 )
+// ── Postmark typography foundation ───────────────────────────────────────────
+
+private fun createPostmarkTypography(): Typography {
+    val base = Typography()
+
+    return base.copy(
+        displayLarge = base.displayLarge.copy(
+            fontSize = 57.sp,
+            lineHeight = 64.sp,
+            letterSpacing = (-0.25).sp,
+            fontWeight = FontWeight.Normal
+        ),
+        displayMedium = base.displayMedium.copy(
+            fontSize = 45.sp,
+            lineHeight = 52.sp,
+            fontWeight = FontWeight.Normal
+        ),
+        displaySmall = base.displaySmall.copy(
+            fontSize = 36.sp,
+            lineHeight = 44.sp,
+            fontWeight = FontWeight.Normal
+        ),
+        headlineLarge = base.headlineLarge.copy(
+            fontSize = 32.sp,
+            lineHeight = 40.sp,
+            fontWeight = FontWeight.SemiBold
+        ),
+        headlineMedium = base.headlineMedium.copy(
+            fontSize = 28.sp,
+            lineHeight = 36.sp,
+            fontWeight = FontWeight.SemiBold
+        ),
+        headlineSmall = base.headlineSmall.copy(
+            fontSize = 24.sp,
+            lineHeight = 32.sp,
+            fontWeight = FontWeight.SemiBold
+        ),
+        titleLarge = base.titleLarge.copy(
+            fontSize = 22.sp,
+            lineHeight = 28.sp,
+            fontWeight = FontWeight.SemiBold
+        ),
+        titleMedium = base.titleMedium.copy(
+            fontSize = 16.sp,
+            lineHeight = 24.sp,
+            fontWeight = FontWeight.SemiBold
+        ),
+        titleSmall = base.titleSmall.copy(
+            fontSize = 14.sp,
+            lineHeight = 20.sp,
+            fontWeight = FontWeight.SemiBold
+        ),
+        bodyLarge = base.bodyLarge.copy(
+            fontSize = 16.sp,
+            lineHeight = 24.sp,
+            letterSpacing = 0.3.sp
+        ),
+        bodyMedium = base.bodyMedium.copy(
+            fontSize = 14.sp,
+            lineHeight = 20.sp,
+            letterSpacing = 0.2.sp
+        ),
+        bodySmall = base.bodySmall.copy(
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            letterSpacing = 0.3.sp
+        ),
+        labelLarge = base.labelLarge.copy(
+            fontSize = 14.sp,
+            lineHeight = 20.sp,
+            fontWeight = FontWeight.SemiBold
+        ),
+        labelMedium = base.labelMedium.copy(
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            fontWeight = FontWeight.Medium
+        ),
+        labelSmall = base.labelSmall.copy(
+            fontSize = 11.sp,
+            lineHeight = 16.sp,
+            fontWeight = FontWeight.Medium
+        )
+    )
+}
 
 // ── Theme entry point ─────────────────────────────────────────────────────────
 
@@ -165,19 +250,27 @@ fun PostmarkTheme(
     }
     val fontFamily = fontFamilyPreference.toFontFamilyOrNull()
 
-    if (fontFamily == null) {
-        // SYSTEM: no typography override — identical to pre-Phase-D behavior.
-        MaterialTheme(
-            colorScheme = colorScheme,
-            content = content
-        )
-    } else {
-        val typography = remember(fontFamily) { applyFontFamily(Typography(), fontFamily) }
-        MaterialTheme(
-            colorScheme = colorScheme,
-            typography = typography,
-            content = content
-        )
+    val baseTypography = remember {
+    createPostmarkTypography()
+}
+
+if (fontFamily == null) {
+    MaterialTheme(
+        colorScheme = colorScheme,
+        typography = baseTypography,
+        content = content
+    )
+} else {
+    val typography = remember(fontFamily, baseTypography) {
+        applyFontFamily(baseTypography, fontFamily)
+    }
+
+    MaterialTheme(
+        colorScheme = colorScheme,
+        typography = typography,
+        content = content
+    )
+}
     }
 }
 
