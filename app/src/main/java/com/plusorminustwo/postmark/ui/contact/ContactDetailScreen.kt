@@ -767,8 +767,8 @@ private fun <T> MediaSectionPreview(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 2.dp, vertical = 1.dp),
-                horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    .padding(horizontal = 12.dp, vertical = 3.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 rowItems.forEach { item ->
                     Box(modifier = Modifier.weight(1f).aspectRatio(1f)) { tile(item) }
@@ -797,7 +797,7 @@ private fun PhotoPreviewTile(attachment: GalleryAttachment) {
         contentScale = ContentScale.Crop,
         modifier = Modifier
             .fillMaxSize()
-            .clip(RoundedCornerShape(2.dp))
+            .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceVariant)
     )
 }
@@ -810,7 +810,7 @@ private fun VideoPreviewTile(attachment: GalleryAttachment) {
         uri = attachment.uri,
         modifier = Modifier
             .fillMaxSize()
-            .clip(RoundedCornerShape(2.dp))
+            .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceVariant)
     )
 }
