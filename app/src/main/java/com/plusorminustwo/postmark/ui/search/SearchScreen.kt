@@ -232,6 +232,40 @@ fun SearchScreen(
                         )
                     }
                 }
+                            } else if (uiState.results.isEmpty() && matchedThreads.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.padding(horizontal = 32.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(40.dp)
+                        )
+                        Text(
+                            text = "No results found",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = if (uiState.query.isBlank()) {
+                                "No messages match these filters. Try adjusting them."
+                            } else {
+                                "Try a different search term or adjust your filters."
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                    }
+                }
             } else if (uiState.sortOrder == SortOrder.BY_CONTACT) {
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     conversationsSection(matchedThreads, onThreadClick)
