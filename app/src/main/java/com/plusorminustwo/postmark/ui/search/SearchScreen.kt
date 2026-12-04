@@ -449,11 +449,28 @@ private fun FilterChips(
         }
         item {
             FilterChip(
+            FilterChip(
                 selected = filters.isSentOnly == true,
                 onClick = {
                     onFiltersChange(filters.copy(isSentOnly = if (filters.isSentOnly == true) null else true))
                 },
-                label = { Text("Sent", maxLines = 1) }
+                label = {
+                    Text(
+                        "Sent",
+                        maxLines = 1,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = filters.isSentOnly == true,
+                    borderColor = MaterialTheme.colorScheme.outlineVariant,
+                    selectedBorderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)
+                )
             )
         }
         item {
@@ -462,9 +479,24 @@ private fun FilterChips(
                 onClick = {
                     onFiltersChange(filters.copy(isSentOnly = if (filters.isSentOnly == false) null else false))
                 },
-                label = { Text("Received", maxLines = 1) }
+                label = {
+                    Text(
+                        "Received",
+                        maxLines = 1,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = filters.isSentOnly == false,
+                    borderColor = MaterialTheme.colorScheme.outlineVariant,
+                    selectedBorderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)
+                )
             )
-        }
         item {
             val rangeSelected = filters.dateRange == SearchDateRange.TODAY
             FilterChip(
