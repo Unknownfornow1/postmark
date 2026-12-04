@@ -355,35 +355,120 @@ fun ConversationsScreen(
                         // Room hasn't emitted yet — show nothing to avoid empty-state flash.
                         Box(Modifier.fillMaxSize())
                     }
-                    threadList.isEmpty() && showUnreadOnly -> {
-                        // Filter is active but everything is read.
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text("No unread messages", style = MaterialTheme.typography.bodyLarge)
+                                        threadList.isEmpty() && showUnreadOnly -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier.padding(horizontal = 32.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(76.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.secondaryContainer),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.MarkEmailRead,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        modifier = Modifier.size(34.dp)
+                                    )
+                                }
+
+                                Text(
+                                    text = "You're all caught up",
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    textAlign = TextAlign.Center
+                                )
+
+                                Text(
+                                    text = "There are no unread conversations right now.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center
+                                )
+
+                                FilledTonalButton(
+                                    onClick = { viewModel.toggleUnreadFilter() },
+                                    shape = MaterialTheme.shapes.large
+                                ) {
+                                    Text("Show all conversations")
+                                }
+                            }
                         }
                     }
                     threadList.isEmpty() -> {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
                             if (isSyncing) {
                                 Column(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(16.dp),
                                     modifier = Modifier.padding(horizontal = 24.dp)
                                 ) {
-                                    Text("Syncing messages…", style = MaterialTheme.typography.bodyLarge)
+                                    Text(
+                                        "Syncing messages…",
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
                                     SyncProgressBanner(syncProgress)
                                 }
                             } else {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                    Text("No conversations yet", style = MaterialTheme.typography.bodyLarge)
-                                    Button(onClick = { viewModel.triggerSync() }) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                                    modifier = Modifier.padding(horizontal = 32.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(76.dp)
+                                            .clip(CircleShape)
+                                            .background(MaterialTheme.colorScheme.secondaryContainer),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Edit,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            modifier = Modifier.size(34.dp)
+                                        )
+                                    }
+
+                                    Text(
+                                        text = "Your inbox starts here",
+                                        style = MaterialTheme.typography.headlineSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        textAlign = TextAlign.Center
+                                    )
+
+                                    Text(
+                                        text = "Your conversations will appear here when you receive or send messages.",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center
+                                    )
+
+                                    FilledTonalButton(
+                                        onClick = { viewModel.triggerSync() },
+                                        shape = MaterialTheme.shapes.large
+                                    ) {
                                         Text("Sync messages")
                                     }
+
                                     syncStatus?.let {
                                         SyncStatusBar(it)
                                     }
                                 }
                             }
                         }
+                    }
                     }
                     else -> {
                         // Progress banner below the top bar while a sync is in flight.
