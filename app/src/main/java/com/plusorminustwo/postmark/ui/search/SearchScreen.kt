@@ -338,15 +338,32 @@ private fun FilterChips(
             val byContact = sortOrder == SortOrder.BY_CONTACT
             FilterChip(
                 selected = byContact,
-                onClick  = { onSortChange(if (byContact) SortOrder.MOST_RECENT else SortOrder.BY_CONTACT) },
-                label    = { Text("By contact", maxLines = 1) },
+                onClick = { onSortChange(if (byContact) SortOrder.MOST_RECENT else SortOrder.BY_CONTACT) },
+                label = {
+                    Text(
+                        "By contact",
+                        maxLines = 1,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                },
                 leadingIcon = {
                     Icon(
                         Icons.Default.SortByAlpha,
                         contentDescription = null,
                         modifier = Modifier.size(FilterChipDefaults.IconSize)
                     )
-                }
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    selectedLeadingIconColor = MaterialTheme.colorScheme.onSecondaryContainer
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = byContact,
+                    borderColor = MaterialTheme.colorScheme.outlineVariant,
+                    selectedBorderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)
+                )
             )
         }
         item {
