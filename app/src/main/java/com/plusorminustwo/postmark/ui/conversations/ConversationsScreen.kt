@@ -915,7 +915,7 @@ private fun ThreadRow(
                 overrideColor = thread.accentColorArgb?.let { Color(it) }
             )
         }
-        Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = thread.nickname ?: formatPhoneNumber(thread.displayName),
                 style = MaterialTheme.typography.bodyLarge,
@@ -924,24 +924,20 @@ private fun ThreadRow(
                 overflow = TextOverflow.Ellipsis
             )
             if (thread.lastMessagePreview.isNotEmpty()) {
-    Text(
-        text = thread.lastMessagePreview,
-        style = MaterialTheme.typography.bodyMedium,
-        color = if (unreadCount > 0) {
-            MaterialTheme.colorScheme.onSurface
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        },
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis
-    )
+                Text(
+                    text = thread.lastMessagePreview,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (unreadCount > 0) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
-            }
-        // Recency-appropriate label ("just now", "5m", "9:41 AM", "Mon", "Apr 25").
-        // `now` is captured when the row (re)composes for this timestamp; the list
-        // recomposes on data changes, so labels stay as fresh as the screen without a
-        // ticking clock — a briefly-stale "5m" is fine. remember-keyed on the timestamp
-        // and the 12/24h preference so the formatters are built once per row, not per frame.
+        }
+
         val context = LocalContext.current
         val label = remember(thread.lastMessageAt) {
             friendlyTimestamp(
@@ -950,39 +946,54 @@ private fun ThreadRow(
                 is24Hour = android.text.format.DateFormat.is24HourFormat(context)
             )
         }
-        Text(
-    text = label,
-    style = MaterialTheme.typography.labelSmall,
-    color = if (unreadCount > 0) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    },
-    fontWeight = if (unreadCount > 0) {
-        FontWeight.SemiBold
-    } else {
-        FontWeight.Normal
-    }
-)
-        // Unread-message badge — shown when there is at least one unread message.
-        if (unreadCount > 0) {
-            Badge { Text(unreadCount.coerceAtMost(99).toString()) }
-        }
-        if (thread.isPinned) {
-            Icon(
-                imageVector = Icons.Default.PushPin,
-                contentDescription = "Pinned",
-                modifier = Modifier.size(14.dp),
-                tint = MaterialTheme.colorScheme.primary
+
+        Column(
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (unreadCount > 0) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                fontWeight = if (unreadCount > 0) {
+                    FontWeight.SemiBold
+                } else {
+                    FontWeight.Normal
+                }
             )
-        }
-        if (thread.isMuted) {
-            Icon(
-                imageVector = Icons.Default.NotificationsOff,
-                contentDescription = "Muted",
-                modifier = Modifier.size(14.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                if (unreadCount > 0) {
+                    Badge {
+                        Text(unreadCount.coerceAtMost(99).toString())
+                    }
+                }
+
+                if (thread.isPinned) {
+                    Icon(
+                        imageVector = Icons.Default.PushPin,
+                        contentDescription = "Pinned",
+                        modifier = Modifier.size(14.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                if (thread.isMuted) {
+                    Icon(
+                        imageVector = Icons.Default.NotificationsOff,
+                        contentDescription = "Muted",
+                        modifier = Modifier.size(14.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
     }
 }
