@@ -291,7 +291,7 @@ fun ContactDetailScreen(
                     ContactAvatar(
                         address   = t.address,
                         name      = resolvedName,
-                        size      = 80.dp,
+                        size      = 96.dp,
                         overrideColor = t.accentColorArgb?.let { Color(it) }
                     )
 
@@ -305,7 +305,7 @@ fun ContactDetailScreen(
                     ) {
                         Text(
                             text  = resolvedName,
-                            style = MaterialTheme.typography.headlineSmall,
+                            style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.SemiBold,
                             textAlign  = TextAlign.Center
                         )
