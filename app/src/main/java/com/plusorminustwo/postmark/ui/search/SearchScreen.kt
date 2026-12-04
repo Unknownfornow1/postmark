@@ -572,15 +572,39 @@ private fun FilterChips(
                 )
             )
         }
+        item {
+            val reactionActive = filters.reactionEmoji != null
+            FilterChip(
                 selected = reactionActive,
                 onClick = {
                     if (reactionActive) onClearReactionFilter() else onReactionChipClick()
                 },
-                label = { Text(filters.reactionEmoji ?: "Reaction", maxLines = 1) },
+                label = {
+                    Text(
+                        filters.reactionEmoji ?: "Reaction",
+                        maxLines = 1,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                },
                 trailingIcon = if (reactionActive) {
-                    { Icon(Icons.Default.Clear, contentDescription = "Clear reaction filter",
-                        modifier = Modifier.size(FilterChipDefaults.IconSize)) }
-                } else null
+                    {
+                        Icon(
+                            Icons.Default.Clear,
+                            contentDescription = "Clear reaction filter",
+                            modifier = Modifier.size(FilterChipDefaults.IconSize)
+                        )
+                    }
+                } else null,
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = reactionActive,
+                    borderColor = MaterialTheme.colorScheme.outlineVariant,
+                    selectedBorderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)
+                )
             )
         }
         item {
@@ -590,11 +614,33 @@ private fun FilterChips(
                     if (selectedThread != null) onClearThreadFilter()
                     else onThreadChipClick()
                 },
-                label = { Text(selectedThread?.displayName ?: "Thread", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                label = {
+                    Text(
+                        selectedThread?.displayName ?: "Thread",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                },
                 trailingIcon = if (selectedThread != null) {
-                    { Icon(Icons.Default.Clear, contentDescription = "Clear thread filter",
-                        modifier = Modifier.size(FilterChipDefaults.IconSize)) }
-                } else null
+                    {
+                        Icon(
+                            Icons.Default.Clear,
+                            contentDescription = "Clear thread filter",
+                            modifier = Modifier.size(FilterChipDefaults.IconSize)
+                        )
+                    }
+                } else null,
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = selectedThread != null,
+                    borderColor = MaterialTheme.colorScheme.outlineVariant,
+                    selectedBorderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)
+                )
             )
         }
         // Collapse/expand-all control — BY_CONTACT only, since collapsing has no
