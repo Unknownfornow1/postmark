@@ -2386,7 +2386,7 @@ val canAnimateEmoji = isEmojiOnly &&
                         if (message.attachments.isNotEmpty())
                             Modifier.padding(4.dp)
                         else
-                            Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                            Modifier.padding(horizontal = 14.dp, vertical = 9.dp)
                     )
             ) {
                 if (message.attachments.isNotEmpty()) {
