@@ -410,30 +410,49 @@ fun SettingsRow(
 fun <T> RadioSettingRow(
     icon: @Composable () -> Unit,
     title: String,
-    options: List<Triple<T, String, String>>,  // value, label, subtitle
+    options: List<Triple<T, String, String>>,
     current: T,
     onSelect: (T) -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .clip(MaterialTheme.shapes.large)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .padding(vertical = 8.dp)
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             icon()
             Spacer(modifier = Modifier.width(16.dp))
             Text(title, style = MaterialTheme.typography.bodyLarge)
         }
+
         options.forEach { (value, label, subtitle) ->
+            val selected = current == value
+
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 2.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(
+                        if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                        else Color.Transparent
+                    )
                     .clickable { onSelect(value) }
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                    .padding(horizontal = 8.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                RadioButton(selected = current == value, onClick = { onSelect(value) })
+                RadioButton(
+                    selected = selected,
+                    onClick = { onSelect(value) }
+                )
                 Spacer(modifier = Modifier.width(8.dp))
                 Column {
                     Text(label, style = MaterialTheme.typography.bodyMedium)
@@ -462,8 +481,11 @@ fun ToggleSettingRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .clip(MaterialTheme.shapes.large)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         icon()
