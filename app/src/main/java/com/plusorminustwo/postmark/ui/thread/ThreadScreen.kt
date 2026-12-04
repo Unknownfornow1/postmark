@@ -1398,21 +1398,35 @@ private fun ThreadContent(
                     }
                 )
                 TopBarMode.NORMAL -> TopAppBar(
-                    title = {
-                        val name = uiState.thread?.let { t -> t.nickname ?: formatPhoneNumber(t.displayName) } ?: ""
+                                        title = {
+                        val name = uiState.thread?.let { t ->
+                            t.nickname ?: formatPhoneNumber(t.displayName)
+                        } ?: ""
+
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.clickable(onClick = onViewContact)
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier
+                                .clip(MaterialTheme.shapes.large)
+                                .clickable(onClick = onViewContact)
+                                .padding(end = 8.dp, top = 4.dp, bottom = 4.dp)
                         ) {
                             ContactAvatar(
                                 address = uiState.thread?.address ?: "",
                                 name = name,
-                                size = 36.dp,
+                                size = 40.dp,
                                 overrideColor = uiState.thread?.accentColorArgb?.let { Color(it) }
                             )
-                            Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+
+                            Text(
+                                text = name,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
+                    },
                     },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
