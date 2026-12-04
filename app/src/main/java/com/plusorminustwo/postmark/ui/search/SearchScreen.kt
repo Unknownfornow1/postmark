@@ -794,30 +794,27 @@ private fun SearchResultRow(message: Message, query: String, onClick: () -> Unit
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                // Remembered: highlightQuery compiles a Regex and rebuilds an
-                // AnnotatedString — per visible row per keystroke without the cache.
-                text = remember(message.body, query) { highlightQuery(message.body, query) },
+                text = remember(message.body, query) {
+                    highlightQuery(message.body, query)
+                },
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 3
             )
-            // Display-only pills below the snippet; inert callback since search rows
-            // aren't interactive. FlowRow inside ReactionPills keeps row height in check.
+
             if (message.reactions.isNotEmpty()) {
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(6.dp))
                 ReactionPills(
                     reactions = message.reactions,
                     onReactionClick = {}
                 )
             }
         }
-        // Recency-aware timestamp, same visual language as the conversation list's
-        // ThreadRow (labelSmall / onSurfaceVariant). `now` is captured at composition;
-        // the list recomposes on data changes, so a briefly-stale "5m" is fine.
+
         val context = LocalContext.current
         val label = remember(message.timestamp) {
             friendlyTimestamp(
@@ -826,10 +823,15 @@ private fun SearchResultRow(message: Message, query: String, onClick: () -> Unit
                 is24Hour = android.text.format.DateFormat.is24HourFormat(context)
             )
         }
+
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .clip(MaterialTheme.shapes.small)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .padding(horizontal = 8.dp, vertical = 5.dp)
         )
     }
 }
