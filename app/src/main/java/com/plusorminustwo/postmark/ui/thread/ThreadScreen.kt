@@ -4006,7 +4006,7 @@ if (smartReplies.isNotEmpty() &&
                                         unfocusedIndicatorColor = Color.Transparent,
                                         disabledIndicatorColor  = Color.Transparent,
                                     ),
-                                    shape         = RoundedCornerShape(24.dp),
+                                    shape         = MaterialTheme.shapes.extraLarge,
                                     textStyle     = MaterialTheme.typography.bodyMedium,
                                     trailingIcon  = counterText?.let { ct ->
                                         {
