@@ -427,8 +427,11 @@ private fun LazyListScope.conversationsSection(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .background(
+                    MaterialTheme.colorScheme.surfaceContainer,
+                    MaterialTheme.shapes.medium
+                )
+                .padding(horizontal = 16.dp, vertical = 12.dp)
         )
     }
     items(threads, key = { "conv-${it.id}" }) { thread ->
@@ -459,7 +462,11 @@ private fun SearchGroupHeader(group: SearchResultGroup, collapsed: Boolean, onTo
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .padding(horizontal = 12.dp, vertical = 3.dp)
+            .background(
+                MaterialTheme.colorScheme.surfaceContainerLow,
+                MaterialTheme.shapes.large
+            )
             .clickable(
                 onClickLabel = if (collapsed) "Expand" else "Collapse",
                 role = Role.Button,
@@ -468,7 +475,7 @@ private fun SearchGroupHeader(group: SearchResultGroup, collapsed: Boolean, onTo
             // Read by TalkBack alongside the click label above, so a user hears the
             // group's current state ("Collapsed"/"Expanded"), not just that it's tappable.
             .semantics { stateDescription = if (collapsed) "Collapsed" else "Expanded" }
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
