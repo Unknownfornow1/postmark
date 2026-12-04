@@ -2479,7 +2479,7 @@ val canAnimateEmoji = isEmojiOnly &&
                     // bubbles keep the primary link color unchanged.
                     val linkColor  = bubbleTextColor ?: MaterialTheme.colorScheme.primary
                     val textColor  = bubbleTextColor ?: LocalContentColor.current
-                    val baseStyle  = MaterialTheme.typography.bodyMedium
+                    val baseStyle  = MaterialTheme.typography.bodyLarge
                     val ctx        = LocalContext.current
                     val annotated  = remember(message.body, linkColor, ctx) {
                         linkifyText(message.body, linkColor, ctx)
