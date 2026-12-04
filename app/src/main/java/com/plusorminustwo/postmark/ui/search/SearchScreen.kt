@@ -193,22 +193,52 @@ fun SearchScreen(
                 uiState.query.isBlank() && uiState.filters.isMms == null) {
                 // Nothing typed and no protocol filter — show prompt.
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(
-                        text  = "Type to search, or pick SMS / MMS to browse",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            } else if (uiState.results.isEmpty() && matchedThreads.isEmpty()) {
-                // A real query/filter with zero hits — say so, instead of a blank
-                // screen indistinguishable from broken search.
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(
-                        text  = if (uiState.query.isBlank()) "No messages match these filters"
-                                else "No results for \"${uiState.query}\"",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.padding(horizontal = 32.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(72.dp)
+                                .background(
+                                    MaterialTheme.colorScheme.primaryContainer,
+                                    MaterialTheme.shapes.extraLarge
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(34.dp)
+                            )
+                        }
+                        Text(
+                            text = if (uiState.query.isBlank()) {
+                                "Find a message"
+                            } else {
+                                "No results found"
+                            },
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = if (uiState.query.isBlank()) {
+                                "Search your conversations, or choose SMS or MMS to browse your messages."
+                            } else {
+                                "Try a different search term or adjust your filters."
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                    }
                 }
             } else if (uiState.sortOrder == SortOrder.BY_CONTACT) {
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
