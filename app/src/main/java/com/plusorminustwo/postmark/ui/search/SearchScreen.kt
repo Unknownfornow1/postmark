@@ -500,9 +500,28 @@ private fun FilterChips(
         item {
             val rangeSelected = filters.dateRange == SearchDateRange.TODAY
             FilterChip(
+        item {
+            val rangeSelected = filters.dateRange == SearchDateRange.TODAY
+            FilterChip(
                 selected = rangeSelected,
                 onClick = { onDateRangeChange(if (rangeSelected) SearchDateRange.ALL_TIME else SearchDateRange.TODAY) },
-                label = { Text("Today", maxLines = 1) }
+                label = {
+                    Text(
+                        "Today",
+                        maxLines = 1,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = rangeSelected,
+                    borderColor = MaterialTheme.colorScheme.outlineVariant,
+                    selectedBorderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)
+                )
             )
         }
         item {
@@ -510,7 +529,23 @@ private fun FilterChips(
             FilterChip(
                 selected = rangeSelected,
                 onClick = { onDateRangeChange(if (rangeSelected) SearchDateRange.ALL_TIME else SearchDateRange.LAST_7_DAYS) },
-                label = { Text("7 days", maxLines = 1) }
+                label = {
+                    Text(
+                        "7 days",
+                        maxLines = 1,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = rangeSelected,
+                    borderColor = MaterialTheme.colorScheme.outlineVariant,
+                    selectedBorderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)
+                )
             )
         }
         item {
@@ -518,12 +553,25 @@ private fun FilterChips(
             FilterChip(
                 selected = rangeSelected,
                 onClick = { onDateRangeChange(if (rangeSelected) SearchDateRange.ALL_TIME else SearchDateRange.LAST_30_DAYS) },
-                label = { Text("30 days", maxLines = 1) }
+                label = {
+                    Text(
+                        "30 days",
+                        maxLines = 1,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = rangeSelected,
+                    borderColor = MaterialTheme.colorScheme.outlineVariant,
+                    selectedBorderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)
+                )
             )
         }
-        item {
-            val reactionActive = filters.reactionEmoji != null
-            FilterChip(
                 selected = reactionActive,
                 onClick = {
                     if (reactionActive) onClearReactionFilter() else onReactionChipClick()
