@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -47,7 +48,16 @@ fun LetterAvatar(name: String, colorSeed: String = name, size: Dp = 44.dp, overr
     Box(
         modifier = Modifier
             .size(size)
-            .background(bg, CircleShape),
+            .background(
+    brush = Brush.linearGradient(
+        colors = listOf(
+            Color.White.copy(alpha = 0.18f),
+            bg,
+            bg.copy(alpha = 0.92f)
+        )
+    ),
+    shape = CircleShape
+),
         contentAlignment = Alignment.Center
     ) {
         Text(
