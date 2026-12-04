@@ -20,6 +20,9 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Shapes
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.plusorminustwo.postmark.R
 import com.plusorminustwo.postmark.domain.customization.ColorMath
@@ -129,6 +132,17 @@ private val LightColorScheme = lightColorScheme(
     inverseOnSurface = Color(0xFFF0F2F8),
     inversePrimary = AccentBlue,
 )
+
+// ── Postmark Material You shape foundation ───────────────────────────────────
+
+private val PostmarkShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(32.dp)
+)
+
 // ── Postmark typography foundation ───────────────────────────────────────────
 
 private fun createPostmarkTypography(): Typography {
@@ -258,6 +272,7 @@ fun PostmarkTheme(
         MaterialTheme(
             colorScheme = colorScheme,
             typography = baseTypography,
+            shapes = PostmarkShapes,
             content = content
         )
     } else {
@@ -265,9 +280,10 @@ fun PostmarkTheme(
             applyFontFamily(baseTypography, fontFamily)
         }
 
-        MaterialTheme(
+            MaterialTheme(
             colorScheme = colorScheme,
             typography = typography,
+            shapes = PostmarkShapes,
             content = content
         )
     }
