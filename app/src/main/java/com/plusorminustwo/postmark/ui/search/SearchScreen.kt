@@ -3,6 +3,7 @@ package com.plusorminustwo.postmark.ui.search
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -443,8 +444,18 @@ private fun LazyListScope.conversationsSection(
 @Composable
 private fun ConversationResultRow(thread: Thread, onClick: (Long) -> Unit) {
     ListItem(
-        headlineContent = { Text(thread.nickname ?: thread.displayName) },
-        supportingContent = { Text(formatPhoneNumber(thread.address)) },
+        headlineContent = {
+            Text(
+                thread.nickname ?: thread.displayName,
+                style = MaterialTheme.typography.titleMedium
+            )
+        },
+        supportingContent = {
+            Text(
+                formatPhoneNumber(thread.address),
+                style = MaterialTheme.typography.bodyMedium
+            )
+        },
         leadingContent = {
             ContactAvatar(
                 address = thread.address,
@@ -453,7 +464,15 @@ private fun ConversationResultRow(thread: Thread, onClick: (Long) -> Unit) {
                 overrideColor = thread.accentColorArgb?.let { Color(it) }
             )
         },
-        modifier = Modifier.clickable { onClick(thread.id) }
+        colors = ListItemDefaults.colors(
+            containerColor = Color.Transparent
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 3.dp)
+            .clip(MaterialTheme.shapes.large)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .clickable { onClick(thread.id) }
     )
 }
 
