@@ -371,8 +371,14 @@ private fun FilterChips(
             // check makes the active state unmistakable, per the owner's preference.
             FilterChip(
                 selected = oldestFirst,
-                onClick  = { onOldestFirstChange(!oldestFirst) },
-                label    = { Text("Oldest first", maxLines = 1) },
+                onClick = { onOldestFirstChange(!oldestFirst) },
+                label = {
+                    Text(
+                        "Oldest first",
+                        maxLines = 1,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                },
                 leadingIcon = if (oldestFirst) {
                     {
                         Icon(
@@ -381,7 +387,18 @@ private fun FilterChips(
                             modifier = Modifier.size(FilterChipDefaults.IconSize)
                         )
                     }
-                } else null
+                } else null,
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    selectedLeadingIconColor = MaterialTheme.colorScheme.onSecondaryContainer
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = oldestFirst,
+                    borderColor = MaterialTheme.colorScheme.outlineVariant,
+                    selectedBorderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)
+                )
             )
         }
         item {
