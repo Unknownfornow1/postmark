@@ -1427,7 +1427,6 @@ private fun ThreadContent(
                             )
                         }
                     },
-                    },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
