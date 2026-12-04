@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.SortByAlpha
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.UnfoldLess
 import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material3.*
@@ -192,7 +193,6 @@ fun SearchScreen(
             } else if (uiState.results.isEmpty() && matchedThreads.isEmpty() &&
                 uiState.query.isBlank() && uiState.filters.isMms == null) {
                 // Nothing typed and no protocol filter — show prompt.
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
@@ -219,21 +219,13 @@ fun SearchScreen(
                             )
                         }
                         Text(
-                            text = if (uiState.query.isBlank()) {
-                                "Find a message"
-                            } else {
-                                "No results found"
-                            },
+                            text = "Find a message",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = if (uiState.query.isBlank()) {
-                                "Search your conversations, or choose SMS or MMS to browse your messages."
-                            } else {
-                                "Try a different search term or adjust your filters."
-                            },
+                            text = "Search your conversations, or choose SMS or MMS to browse your messages.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
