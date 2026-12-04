@@ -4037,7 +4037,12 @@ if (smartReplies.isNotEmpty() &&
                         Box {
                             IconButton(
                                 onClick = { showSendOptions = true },
-                                modifier = Modifier.size(40.dp)
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .background(
+                                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                        shape = MaterialTheme.shapes.large
+                                    )
                             ) {
                                 Icon(
                                     Icons.Default.AddCircleOutline,
