@@ -404,15 +404,47 @@ private fun FilterChips(
         item {
             FilterChip(
                 selected = filters.isMms == false,
-                onClick  = { onProtocolFilter(if (filters.isMms == false) null else false) },
-                label    = { Text("SMS", maxLines = 1) }
+                onClick = { onProtocolFilter(if (filters.isMms == false) null else false) },
+                label = {
+                    Text(
+                        "SMS",
+                        maxLines = 1,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = filters.isMms == false,
+                    borderColor = MaterialTheme.colorScheme.outlineVariant,
+                    selectedBorderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)
+                )
             )
         }
         item {
             FilterChip(
                 selected = filters.isMms == true,
-                onClick  = { onProtocolFilter(if (filters.isMms == true) null else true) },
-                label    = { Text("MMS", maxLines = 1) }
+                onClick = { onProtocolFilter(if (filters.isMms == true) null else true) },
+                label = {
+                    Text(
+                        "MMS",
+                        maxLines = 1,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = filters.isMms == true,
+                    borderColor = MaterialTheme.colorScheme.outlineVariant,
+                    selectedBorderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)
+                )
             )
         }
         item {
