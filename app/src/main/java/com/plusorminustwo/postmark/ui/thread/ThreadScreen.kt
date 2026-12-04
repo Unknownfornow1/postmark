@@ -2651,7 +2651,6 @@ private fun TimestampRow(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             content = content
         )
-        )
     }
 }
 
