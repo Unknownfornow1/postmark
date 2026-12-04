@@ -539,8 +539,11 @@ private fun SearchResultRow(message: Message, query: String, onClick: () -> Unit
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 3.dp)
+            .clip(MaterialTheme.shapes.large)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -548,7 +551,7 @@ private fun SearchResultRow(message: Message, query: String, onClick: () -> Unit
                 // Remembered: highlightQuery compiles a Regex and rebuilds an
                 // AnnotatedString — per visible row per keystroke without the cache.
                 text = remember(message.body, query) { highlightQuery(message.body, query) },
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 maxLines = 3
             )
             // Display-only pills below the snippet; inert callback since search rows
