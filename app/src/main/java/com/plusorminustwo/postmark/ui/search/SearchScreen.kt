@@ -449,7 +449,6 @@ private fun FilterChips(
         }
         item {
             FilterChip(
-            FilterChip(
                 selected = filters.isSentOnly == true,
                 onClick = {
                     onFiltersChange(filters.copy(isSentOnly = if (filters.isSentOnly == true) null else true))
@@ -497,9 +496,7 @@ private fun FilterChips(
                     selectedBorderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)
                 )
             )
-        item {
-            val rangeSelected = filters.dateRange == SearchDateRange.TODAY
-            FilterChip(
+        }
         item {
             val rangeSelected = filters.dateRange == SearchDateRange.TODAY
             FilterChip(
