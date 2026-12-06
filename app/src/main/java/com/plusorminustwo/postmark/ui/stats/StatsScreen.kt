@@ -296,11 +296,21 @@ private fun NumbersView(
         }
         if (allLiveThreadStats.isNotEmpty()) {
             item {
-                Text(
-                    "Conversations",
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.padding(vertical = 4.dp)
-                )
+                                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Conversations",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
             }
             items(allLiveThreadStats) { (threadId, threadStats) ->
                 ThreadStatRow(
