@@ -1329,18 +1329,32 @@ private fun GoneQuietCard(
     threadNames: Map<Long, String>,
     onThreadSelect: (Long) -> Unit
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Text("Gone quiet", style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(4.dp))
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                "Gone quiet",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
             goneQuiet.forEachIndexed { index, thread ->
                 if (index > 0) HorizontalDivider()
                 val name = threadNames[thread.threadId] ?: "Thread ${thread.threadId}"
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .clip(MaterialTheme.shapes.medium)
                         .clickable { onThreadSelect(thread.threadId) }
-                        .padding(vertical = 10.dp),
+                        .padding(vertical = 10.dp, horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -1348,7 +1362,9 @@ private fun GoneQuietCard(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             "You haven't talked to $name in a while",
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 2
                         )
                         Spacer(Modifier.height(2.dp))
@@ -1371,13 +1387,27 @@ private fun GoneQuietCard(
 
 @Composable
 private fun EmojiCard(title: String, topEmojis: List<Pair<String, Int>>) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
             if (topEmojis.isEmpty()) {
                 Text(
                     "None yet",
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
@@ -1388,12 +1418,17 @@ private fun EmojiCard(title: String, topEmojis: List<Pair<String, Int>>) {
                     topEmojis.forEach { (emoji, count) ->
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.weight(1f)
-                        ) {
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(MaterialTheme.shapes.medium)
+                                .background(MaterialTheme.colorScheme.surfaceContainer)
+                                .padding(vertical = 12.dp)
+                    ) {
                             Text(emoji, style = MaterialTheme.typography.headlineSmall)
                             Text(
                                 count.toString(),
-                                style = MaterialTheme.typography.labelSmall,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -1412,17 +1447,29 @@ private val RESPONSE_TIME_TIERS = listOf(
 )
 
 @Composable
+@Composable
 private fun ResponseTimeBreakdownCard(buckets: IntArray) {
     val total = buckets.sum().coerceAtLeast(1)
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        )
+    ) {
         Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Response Times", style = MaterialTheme.typography.titleSmall)
+            Text(
+                "Response Times",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
             RESPONSE_TIME_TIERS.forEach { (label, color, idx) ->
                 val count = buckets.getOrElse(idx) { 0 }
-                val fraction = count.toFloat() / total
+                val fraction = (count.toFloat() / total).coerceIn(0f, 1f)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -1436,28 +1483,30 @@ private fun ResponseTimeBreakdownCard(buckets: IntArray) {
                     Text(
                         label,
                         modifier = Modifier.width(80.dp),
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(6.dp)
-                            .clip(RoundedCornerShape(3.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .height(8.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                     ) {
                         Box(
                             modifier = Modifier
                                 .fillMaxHeight()
                                 .fillMaxWidth(fraction)
-                                .clip(RoundedCornerShape(3.dp))
+                                .clip(CircleShape)
                                 .background(color)
                         )
                     }
                     Text(
                         "${(fraction * 100).toInt()}%",
-                        modifier = Modifier.width(32.dp),
+                        modifier = Modifier.width(36.dp),
                         textAlign = TextAlign.End,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
