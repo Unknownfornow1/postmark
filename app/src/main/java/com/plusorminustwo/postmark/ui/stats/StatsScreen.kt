@@ -1524,25 +1524,37 @@ private fun ThreadStatRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 3.dp)
+            .clip(MaterialTheme.shapes.large)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(displayName, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                displayName,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
             Text(
                 "${stats.activeDayCount} active days · streak ${stats.longestStreakDays}d",
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         Text(
             stats.totalMessages.toString(),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier
+                .clip(MaterialTheme.shapes.small)
+                .background(MaterialTheme.colorScheme.secondaryContainer)
+                .padding(horizontal = 10.dp, vertical = 6.dp)
         )
-        Spacer(Modifier.width(4.dp))
         Icon(
             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
@@ -1556,7 +1568,7 @@ private fun ThreadStatRow(
 @Composable
 private fun HorizontalBarChart(values: IntArray, labels: List<String>) {
     val max = values.maxOrNull()?.coerceAtLeast(1) ?: 1
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         values.forEachIndexed { i, value ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -1565,7 +1577,7 @@ private fun HorizontalBarChart(values: IntArray, labels: List<String>) {
             ) {
                 Text(
                     labels.getOrElse(i) { "" },
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.width(28.dp),
                     textAlign = TextAlign.End
@@ -1574,20 +1586,21 @@ private fun HorizontalBarChart(values: IntArray, labels: List<String>) {
                     modifier = Modifier
                         .weight(1f)
                         .height(8.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                 ) {
                     Box(
                         modifier = Modifier
                             .fillMaxHeight()
-                            .fillMaxWidth(if (max > 0) value.toFloat() / max else 0f)
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(Color(0xFF378ADD))
+                            .fillMaxWidth((value.toFloat() / max).coerceIn(0f, 1f))
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary)
                     )
                 }
                 Text(
-                    if (value > 0) value.toString() else "",
-                    style = MaterialTheme.typography.labelSmall,
+                    if (value > 0) value.toString() else "0",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.width(24.dp),
                     textAlign = TextAlign.Start
