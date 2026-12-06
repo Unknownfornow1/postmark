@@ -1170,24 +1170,32 @@ private fun ContactsCard(
     onCollapse: (() -> Unit)? = null
 ) {
     val maxCount = contacts.maxOfOrNull { it.second } ?: 1
-    Card(modifier = Modifier.fillMaxWidth()) {
+        Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        )
+    ) {
         Column {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     headerLabel,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     "$totalCount ${if (totalCount == 1) "message" else "messages"}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Color(0xFF378ADD)
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
             contacts.forEachIndexed { index, (threadId, count) ->
