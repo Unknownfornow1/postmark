@@ -1133,24 +1133,28 @@ private fun ContactDayRow(
         Box(
             modifier = Modifier
                 .width(72.dp)
-                .height(6.dp)
-                .clip(RoundedCornerShape(3.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .height(8.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxHeight()
-                    .fillMaxWidth(fraction)
-                    .clip(RoundedCornerShape(3.dp))
+                    .fillMaxWidth(fraction.coerceIn(0f, 1f))
+                    .clip(CircleShape)
                     .background(barColor)
             )
         }
         Text(
             count.toString(),
-            style = MaterialTheme.typography.labelMedium,
-            color = barColor,
-            textAlign = TextAlign.End,
-            modifier = Modifier.widthIn(min = 24.dp)
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .clip(MaterialTheme.shapes.small)
+                .background(MaterialTheme.colorScheme.secondaryContainer)
+                .padding(horizontal = 8.dp, vertical = 5.dp)
         )
         Icon(
             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
