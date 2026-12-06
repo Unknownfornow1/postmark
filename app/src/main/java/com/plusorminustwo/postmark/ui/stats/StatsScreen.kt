@@ -1447,7 +1447,6 @@ private val RESPONSE_TIME_TIERS = listOf(
 )
 
 @Composable
-@Composable
 private fun ResponseTimeBreakdownCard(buckets: IntArray) {
     val total = buckets.sum().coerceAtLeast(1)
     Card(
