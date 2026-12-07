@@ -1625,73 +1625,107 @@ private fun MonthYearPickerDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
-            shape = RoundedCornerShape(16.dp),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
             tonalElevation = 6.dp
         ) {
-            Column(modifier = Modifier.padding(16.dp)) {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    "Choose a month",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
 
-                // ── Year navigation ───────────────────────────────────────────
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(MaterialTheme.shapes.large)
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(onClick = { selectedYear-- }) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Previous year")
+                        Icon(
+                            Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                            contentDescription = "Previous year",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
                     }
                     Text(
                         text = selectedYear.toString(),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     IconButton(
-                        onClick  = { selectedYear++ },
-                        enabled  = selectedYear < now.year
+                        onClick = { selectedYear++ },
+                        enabled = selectedYear < now.year
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Next year")
+                        Icon(
+                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = "Next year",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
                     }
                 }
 
-                Spacer(Modifier.height(12.dp))
-
-                // ── Month grid (3 columns × 4 rows) ───────────────────────────
                 val monthLabels = listOf(
                     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
                     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
                 )
+
                 for (row in 0 until 4) {
                     Row(modifier = Modifier.fillMaxWidth()) {
                         for (col in 0 until 3) {
-                            val monthNum = row * 3 + col + 1   // 1–12
-                            val ym       = YearMonth.of(selectedYear, monthNum)
+                            val monthNum = row * 3 + col + 1
+                            val ym = YearMonth.of(selectedYear, monthNum)
                             val isFuture = ym > now
                             val isSelected = ym == initialMonth
+
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
                                     .aspectRatio(1f)
                                     .padding(4.dp)
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(MaterialTheme.shapes.medium)
                                     .then(
-                                        if (isSelected)
-                                            Modifier.background(MaterialTheme.colorScheme.primary)
-                                        else Modifier
+                                        if (isSelected) {
+                                            Modifier.background(
+                                                MaterialTheme.colorScheme.primaryContainer
+                                            )
+                                        } else {
+                                            Modifier.background(
+                                                MaterialTheme.colorScheme.surfaceContainer
+                                            )
+                                        }
                                     )
                                     .then(
-                                        if (!isFuture)
+                                        if (!isFuture) {
                                             Modifier.clickable { onSelect(ym) }
-                                        else
+                                        } else {
                                             Modifier.alpha(0.3f)
+                                        }
                                     ),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text  = monthLabels[monthNum - 1],
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = if (isSelected)
-                                        MaterialTheme.colorScheme.onPrimary
-                                    else
+                                    text = monthLabels[monthNum - 1],
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = if (isSelected) {
+                                        FontWeight.Bold
+                                    } else {
+                                        FontWeight.Medium
+                                    },
+                                    color = if (isSelected) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    } else {
                                         MaterialTheme.colorScheme.onSurface
+                                    }
                                 )
                             }
                         }
