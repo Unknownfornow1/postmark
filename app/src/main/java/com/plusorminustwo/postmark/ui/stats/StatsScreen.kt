@@ -1746,14 +1746,18 @@ private fun BarChart(
 ) {
     val max = values.maxOrNull()?.coerceAtLeast(1) ?: 1
     val barColor = MaterialTheme.colorScheme.primary
+    val trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     Column(modifier = modifier) {
         Row(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
             verticalAlignment = Alignment.Bottom
         ) {
-            values.forEachIndexed { i, value ->
+            values.forEach { value ->
+                val fraction = (value.toFloat() / max).coerceIn(0f, 1f)
                 Column(
                     modifier = Modifier.weight(1f),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -1762,20 +1766,30 @@ private fun BarChart(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth(0.7f)
-                            .fillMaxHeight(value.toFloat() / max)
-                            .clip(RoundedCornerShape(topStart = 2.dp, topEnd = 2.dp))
-                            .background(barColor)
-                    )
+                            .fillMaxHeight()
+                            .clip(CircleShape)
+                            .background(trackColor),
+                        contentAlignment = Alignment.BottomCenter
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .fillMaxHeight(fraction)
+                                .clip(CircleShape)
+                                .background(barColor)
+                        )
+                    }
                 }
             }
         }
+        Spacer(Modifier.height(8.dp))
         Row(modifier = Modifier.fillMaxWidth()) {
             labels.forEach { label ->
                 Text(
                     label,
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelMedium,
                     color = labelColor,
                     maxLines = 1
                 )
