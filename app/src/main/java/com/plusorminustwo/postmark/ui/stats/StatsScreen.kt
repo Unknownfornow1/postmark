@@ -86,15 +86,32 @@ fun StatsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (isInDrilldown) (threadTitle ?: "Thread") else "Stats") },
+                title = {
+                    Text(
+                        if (isInDrilldown) (threadTitle ?: "Thread") else "Stats",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = {
-                        if (isInDrilldown && !directThreadNavigation) viewModel.selectThread(null)
-                        else onBack()
+                        if (isInDrilldown && !directThreadNavigation) {
+                            viewModel.selectThread(null)
+                        } else {
+                            onBack()
+                        }
                     }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back"
+                        )
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onSurface
+                )
             )
         }
     ) { padding ->
