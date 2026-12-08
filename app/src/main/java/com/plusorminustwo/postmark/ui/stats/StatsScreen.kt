@@ -123,6 +123,9 @@ fun StatsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp)
+                        .clip(MaterialTheme.shapes.large)
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .padding(4.dp)
                 ) {
                     StatsScope.entries.forEachIndexed { index, scope ->
                         SegmentedButton(
@@ -132,7 +135,9 @@ fun StatsScreen(
                             label = {
                                 Text(
                                     if (scope == StatsScope.GLOBAL) "All conversations"
-                                    else "Per thread"
+                                    else "Per thread",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold
                                 )
                             }
                         )
@@ -140,19 +145,28 @@ fun StatsScreen(
                 }
             }
 
-            // Style toggle — hidden on the thread list (not needed until a thread is tapped)
+            // Style toggle — hidden on the thread list
             if (!isInThreadList) {
                 SingleChoiceSegmentedButtonRow(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp)
+                        .clip(MaterialTheme.shapes.large)
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .padding(4.dp)
                 ) {
                     StatsDisplayStyle.entries.forEachIndexed { index, style ->
                         SegmentedButton(
                             selected = activeStyle == style,
                             onClick = { viewModel.setDisplayStyle(style) },
                             shape = SegmentedButtonDefaults.itemShape(index, StatsDisplayStyle.entries.size),
-                            label = { Text(style.name.lowercase().replaceFirstChar { it.uppercase() }) }
+                            label = {
+                                Text(
+                                    style.name.lowercase().replaceFirstChar { it.uppercase() },
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
                         )
                     }
                 }
