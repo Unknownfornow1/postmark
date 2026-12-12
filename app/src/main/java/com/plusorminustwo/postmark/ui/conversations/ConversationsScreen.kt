@@ -469,7 +469,6 @@ fun ConversationsScreen(
                             }
                         }
                     }
-                    }
                     else -> {
                         // Progress banner below the top bar while a sync is in flight.
                         if (isSyncing) {
