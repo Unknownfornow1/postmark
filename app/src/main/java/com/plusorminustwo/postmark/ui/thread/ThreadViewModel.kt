@@ -66,7 +66,6 @@ import com.plusorminustwo.postmark.service.audio.VoiceMemoRecorder
 import com.plusorminustwo.postmark.service.customization.ChatBackgroundImageStore
 import com.plusorminustwo.postmark.domain.customization.WallpaperColorPalette
 import com.plusorminustwo.postmark.service.sms.ActiveThreadTracker
-import com.plusorminustwo.postmark.service.sms.IncomingNotifier
 import com.plusorminustwo.postmark.service.sms.ConversationReadMarker
 import com.plusorminustwo.postmark.service.sms.MmsManagerWrapper
 import com.plusorminustwo.postmark.service.reminder.MessageReminderWorker
@@ -172,8 +171,7 @@ class ThreadViewModel @Inject constructor(
     private val gestureHintsRepo: GestureHintsRepository,
     private val voiceMemoRecorder: VoiceMemoRecorder,
         private val activeThreadTracker: ActiveThreadTracker,
-    private val smartReplyEngine: SmartReplyEngine,
-    private val incomingNotifier: IncomingNotifier
+    private val smartReplyEngine: SmartReplyEngine
 ) : ViewModel() {
 
     private val threadId: Long = checkNotNull(savedStateHandle["threadId"])
@@ -187,18 +185,6 @@ private var smartReplyRequestId = 0
      */
     fun onScreenResumed(updateNotification: Boolean = true) {
     activeThreadTracker.setActive(threadId)
-
-    if (!updateNotification) return
-
-    viewModelScope.launch {
-        val thread = threadRepository.getById(threadId) ?: return@launch
-        val notifKey = if (thread.participants.size > 1) {
-            threadId.hashCode()
-        } else {
-            thread.address.hashCode()
-        }
-        incomingNotifier.markConversationRead(notifKey)
-    }
     }
 
     /** Clears this thread's active-registration on ON_PAUSE (no-op if a newer screen already
